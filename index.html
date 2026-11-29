@@ -75,7 +75,7 @@ nav.top .links a[aria-current="page"] { border-color:var(--hair); background:var
 .head h1 .lt { display:inline-block; text-align:center; transition:color .2s; cursor:default; }
 .head h1 .lt.flipping { transform:translateY(-2px); }
 .head h1 .sp { display:inline-block; width:.22em; }
-.head h1 .lt i { display:inline-block; font-style:inherit; transform-origin:50% 70%; }
+.head h1 .lt i { display:inline-block; font-style:inherit; color:inherit; transform-origin:50% 70%; }
 /* ---------- home ---------- */
 .head { text-align:center; padding:40px 0 0; }
 .head h1 { font:400 clamp(54px,9.5vw,132px)/.85 'Archivo Black',sans-serif; letter-spacing:-.05em; }
@@ -939,6 +939,7 @@ const CHOICES = [
   new IntersectionObserver(es => { visible = es[0].isIntersecting; start(); }).observe(cv);
   new ResizeObserver(size).observe(cv);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { colors(); frame(); });
+  window.waveColors = () => { colors(); frame(); };
   size(); start();
 })();
 
