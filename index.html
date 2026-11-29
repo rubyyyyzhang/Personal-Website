@@ -75,7 +75,25 @@ nav.top .links a[aria-current="page"] { border-color:var(--hair); background:var
 .head h1 .lt { display:inline-block; text-align:center; transition:color .2s; cursor:default; }
 .head h1 .lt.flipping { transform:translateY(-2px); }
 .head h1 .sp { display:inline-block; width:.22em; }
-.head h1 .lt i { display:inline-block; font-style:inherit; transform-origin:50% 70%; }
+.head h1 .lt i { display:inline-block; font-style:inherit; color:inherit; transform-origin:50% 70%; }
+/* ---------- colors of the year ---------- */
+@property --blue { syntax:"<color>"; inherits:true; initial-value:transparent; }
+@property --tomato { syntax:"<color>"; inherits:true; initial-value:transparent; }
+@property --bg { syntax:"<color>"; inherits:true; initial-value:transparent; }
+@property --butter { syntax:"<color>"; inherits:true; initial-value:transparent; }
+@property --hair { syntax:"<color>"; inherits:true; initial-value:transparent; }
+@property --grid { syntax:"<color>"; inherits:true; initial-value:transparent; }
+@property --tile { syntax:"<color>"; inherits:true; initial-value:transparent; }
+:root { transition:--tile .6s, --blue .6s, --tomato .6s, --bg .6s, --butter .6s, --hair .6s, --grid .6s; }
+body { transition:background-color .6s; }
+.ytag { position:fixed; left:max(16px, env(safe-area-inset-left,0px)); bottom:calc(16px + env(safe-area-inset-bottom,0px)); z-index:20; display:flex; align-items:center; gap:7px; padding:8px 12px; border-radius:999px; background:var(--tile); border:1px solid var(--hair); font:500 10.5px 'IBM Plex Mono',monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); box-shadow:0 6px 20px #0000000f; max-width:calc(100vw - 32px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+.ytag i { width:10px; height:10px; border-radius:50%; box-shadow:inset 0 0 0 1px #0000001f; flex:none; }
+.ytag i + i { margin-left:-4px; }
+.ytag b { color:var(--ink); font-weight:500; }
+.ytag span { display:flex; flex-direction:column; gap:2px; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.ytag em { font-style:normal; overflow:hidden; text-overflow:ellipsis; }
+.ytag small { font-size:8.5px; letter-spacing:.12em; opacity:.75; }
+.ytag { border-radius:14px; }
 /* ---------- home ---------- */
 .head { text-align:center; padding:40px 0 0; }
 .head h1 { font:400 clamp(54px,9.5vw,132px)/.85 'Archivo Black',sans-serif; letter-spacing:-.05em; }
@@ -939,6 +957,7 @@ const CHOICES = [
   new IntersectionObserver(es => { visible = es[0].isIntersecting; start(); }).observe(cv);
   new ResizeObserver(size).observe(cv);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { colors(); frame(); });
+  window.waveColors = () => { colors(); frame(); };
   size(); start();
 })();
 
@@ -1026,6 +1045,51 @@ const CHOICES = [
   setInterval(() => { if (document.hidden) return; const ls = spans.filter(s => s.className.indexOf("lt") === 0); flip(ls[Math.floor(Math.random() * ls.length)], 3); }, 4200);
   // on first view, a quick ripple across the name
   setTimeout(() => spans.forEach((s, i) => setTimeout(() => flip(s, 3), i * 70)), 600);
+})();
+
+// ---------- colors of the year: scrolling moves through the years and repaints the whole page ----------
+(function(){
+  // life = that year's color (deepened where it is too pale for lines) · work = its pair · sw = the true swatch(es)
+  const YEARS = [
+    { y: 2016, n: "Rose Quartz + Serenity",    life: "#d98a88", work: "#5f7fb8", sw: ["#F7CAC9", "#92A8D1"], bg: ["#f8f1f1", "#1c1f2b"] },
+    { y: 2017, n: "Greenery",                  life: "#6f9636", work: "#26619c", sw: ["#88B04B"], bg: ["#f4f7ec", "#121c14"] },
+    { y: 2018, n: "Ultra Violet",              life: "#5F4B8B", work: "#b07d22", sw: ["#5F4B8B"], bg: ["#f3f0f7", "#17131f"] },
+    { y: 2019, n: "Living Coral",              life: "#f05a4b", work: "#1f5f6b", sw: ["#FF6F61"], bg: ["#fdf3ef", "#0f1c1f"] },
+    { y: 2020, n: "Classic Blue",              life: "#c4871f", work: "#0F4C81", sw: ["#0F4C81"], bg: ["#f5f1e6", "#0b1626"] },
+    { y: 2021, n: "Illuminating + Ultimate Gray", life: "#c9a800", work: "#6e7073", sw: ["#F5DF4D", "#939597"], bg: ["#f4f4f2", "#1c1c1d"] },
+    { y: 2022, n: "Very Peri",                 life: "#6667AB", work: "#2b2d5c", sw: ["#6667AB"], bg: ["#f1f1f8", "#141530"] },
+    { y: 2023, n: "Viva Magenta",              life: "#BB2649", work: "#2e4a3f", sw: ["#BB2649"], bg: ["#f7f0ef", "#131c18"] },
+    { y: 2024, n: "Peach Fuzz",                life: "#f08a52", work: "#4a5a7a", sw: ["#FFBE98"], bg: ["#fdf4ee", "#161b26"] },
+    { y: 2025, n: "Mocha Mousse",              life: "#93664f", work: "#3c5a78", sw: ["#A47864"], bg: ["#f5efe9", "#1b1512"] },
+    { y: 2026, n: "Cloud Dancer",              life: "#9c958a", work: "#1d2a3a", sw: ["#F0EEE9"], bg: ["#F0EEE9", "#1a1f26"] }
+  ];
+  const root = document.documentElement, dark = matchMedia("(prefers-color-scheme: dark)");
+  const tag = document.createElement("div"); tag.className = "ytag"; tag.setAttribute("aria-live", "polite"); document.body.appendChild(tag);
+  let cur = -2;
+  const isDark = () => root.dataset.theme === "dark" || (root.dataset.theme !== "light" && dark.matches);
+  function paint(i) {
+    if (i === cur) return; cur = i; const Y = YEARS[i];
+    const mix = (c, p, base) => `color-mix(in srgb, ${c} ${p}%, ${base})`;
+    const d = isDark();
+    root.style.setProperty("--tomato", d ? mix(Y.life, 75, "#ffffff") : Y.life);
+    root.style.setProperty("--blue", d ? mix(Y.work, 55, "#ffffff") : Y.work);
+    root.style.setProperty("--butter", Y.life);
+    root.style.setProperty("--grid", mix(Y.work, d ? 7 : 6, "transparent"));
+    root.style.setProperty("--hair", mix(Y.work, 22, "transparent"));
+    const bg = Y.bg[d ? 1 : 0]; root.style.setProperty("--bg", bg);
+    root.style.setProperty("--tile", d ? mix(bg, 92, "#ffffff") : mix(bg, 35, "#ffffff"));
+    tag.innerHTML = `${Y.sw.map(c => `<i style="background:${c}"></i>`).join("")}<span><small>Pantone Color of the Year</small><em><b>${Y.y}</b> · ${Y.n}</em></span>`;
+    // the wave is drawn on a canvas, so it re-reads the colors through the short fade
+    const t0 = performance.now(); (function tick() { window.waveColors && window.waveColors(); if (performance.now() - t0 < 700) requestAnimationFrame(tick); })();
+  }
+  // every ~260px of scrolling (wheel or finger) moves one year; it keeps cycling even at the page's end
+  const STEP = 260, N = YEARS.length; let acc = 0, wheelSeen = false, lastY = scrollY;
+  const fromAcc = () => paint(((Math.floor(acc / STEP) % N) + N) % N);
+  addEventListener("wheel", e => { wheelSeen = true; acc += Math.max(-120, Math.min(120, e.deltaY)); fromAcc(); }, { passive: true });
+  addEventListener("scroll", () => { const dy = scrollY - lastY; lastY = scrollY; if (!wheelSeen) { acc += dy; fromAcc(); } }, { passive: true });
+  addEventListener("keydown", e => { if (e.key === "PageDown" || e.key === "ArrowDown" || e.key === " ") { acc += STEP / 2; fromAcc(); } if (e.key === "PageUp" || e.key === "ArrowUp") { acc -= STEP / 2; fromAcc(); } });
+  dark.addEventListener("change", () => { const i = cur; cur = -2; paint(i); });
+  acc = 3 * STEP + STEP / 2; paint(3); // open on 2019 · Living Coral, closest to the original look
 })();
 
 
