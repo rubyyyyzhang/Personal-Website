@@ -90,6 +90,10 @@ body { transition:background-color .6s; }
 .ytag i { width:10px; height:10px; border-radius:50%; box-shadow:inset 0 0 0 1px #0000001f; flex:none; }
 .ytag i + i { margin-left:-4px; }
 .ytag b { color:var(--ink); font-weight:500; }
+.ytag span { display:flex; flex-direction:column; gap:2px; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.ytag em { font-style:normal; overflow:hidden; text-overflow:ellipsis; }
+.ytag small { font-size:8.5px; letter-spacing:.12em; opacity:.75; }
+.ytag { border-radius:14px; }
 /* ---------- home ---------- */
 .head { text-align:center; padding:40px 0 0; }
 .head h1 { font:400 clamp(54px,9.5vw,132px)/.85 'Archivo Black',sans-serif; letter-spacing:-.05em; }
@@ -1074,7 +1078,7 @@ const CHOICES = [
     root.style.setProperty("--hair", mix(Y.work, 22, "transparent"));
     const bg = Y.bg[d ? 1 : 0]; root.style.setProperty("--bg", bg);
     root.style.setProperty("--tile", d ? mix(bg, 92, "#ffffff") : mix(bg, 35, "#ffffff"));
-    tag.innerHTML = `${Y.sw.map(c => `<i style="background:${c}"></i>`).join("")}<b>${Y.y}</b> ${Y.n}`;
+    tag.innerHTML = `${Y.sw.map(c => `<i style="background:${c}"></i>`).join("")}<span><small>Pantone Color of the Year</small><em><b>${Y.y}</b> · ${Y.n}</em></span>`;
     // the wave is drawn on a canvas, so it re-reads the colors through the short fade
     const t0 = performance.now(); (function tick() { window.waveColors && window.waveColors(); if (performance.now() - t0 < 700) requestAnimationFrame(tick); })();
   }
