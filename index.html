@@ -444,6 +444,7 @@ footer.f a { color:var(--ink); }
 .intro .real .film { stroke:var(--pink); }
 .intro .chosen .lead, .intro .chosen .ghost { stroke:var(--pink); transition:stroke .5s; }
 .intro .chosen .film { stroke-width:1.6; }
+.intro .seam { stroke:var(--ink); opacity:.55; fill:none; stroke-width:1.1; stroke-dasharray:4 2.5; }
 .intro .pick { font-family:'Inter Tight',system-ui,sans-serif; fill:var(--pink); }
 .intro .line { font-family:'Inter Tight',system-ui,sans-serif; fill:var(--ink); }
 .intro .skip { position:absolute; top:max(18px,calc(env(safe-area-inset-top,0px) + 12px)); right:max(18px,calc(env(safe-area-inset-right,0px) + 12px)); font:500 11px 'IBM Plex Mono',monospace; letter-spacing:.09em; text-transform:uppercase; color:var(--soft); background:none; border:1px solid var(--hair); border-radius:999px; padding:7px 13px; cursor:pointer; }
@@ -1241,7 +1242,7 @@ addEventListener("hashchange", route); route();
   const uni = order.map(k => S[k].u);
   const svg = box.querySelector("svg.clip"); svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
   svg.innerHTML = `<text class="line" x="${VW / 2}" y="44" font-size="20" text-anchor="middle" opacity="0">Every life, all at once.</text>` +
-    order.map((k, i) => { const x = x0 + (i % cols) * (W + gapX), y = y0 + Math.floor(i / cols) * (H + gapY); return `<g class="cell${k === "data" ? " real" : ""}" data-dx="${VW / 2 - x - W / 2}" data-dy="${VH / 2 - y - H / 2}" style="transform-origin:${x + W / 2}px ${y + H / 2}px"><g class="lift" style="transform-origin:${x + W / 2}px ${y + H / 2}px">${reel(k, x, y, W, H, uni[i])}</g></g>`; }).join("");
+    order.map((k, i) => { const x = x0 + (i % cols) * (W + gapX), y = y0 + Math.floor(i / cols) * (H + gapY); return `<g class="cell${k === "data" ? " real" : ""}" data-x="${x}" data-y="${y}" data-dx="${VW / 2 - x - W / 2}" data-dy="${VH / 2 - y - H / 2}" style="transform-origin:${x + W / 2}px ${y + H / 2}px"><g class="lift" style="transform-origin:${x + W / 2}px ${y + H / 2}px">${reel(k, x, y, W, H, uni[i])}</g></g>`; }).join("");
   // the real one gets a short caption at the end
   const cx = VW / 2, cy = VH / 2, rx = W * LIFT * ZOOM / 2 + 30, ry = H * LIFT * ZOOM / 2 + 18;
   svg.insertAdjacentHTML("beforeend", `<text class="pick" x="${cx}" y="${cy + ry + 34}" font-size="22" text-anchor="middle" opacity="0">This one.</text>`);
@@ -1261,10 +1262,43 @@ addEventListener("hashchange", route); route();
   at(1300, () => cells.forEach(c => { if (c.classList.contains("real")) { c.classList.add("chosen");
       anims.push(c.querySelector(".lift").animate([{ scale: 1 }, { scale: LIFT }, { scale: 1.06 }, { scale: LIFT }], { duration: 3200, fill: "forwards", easing: "ease-in-out" })); }
     else fade(c, .6, 700); }));
-  at(4500, () => { fade(line, 0, 300); cells.forEach(c => { if (!c.classList.contains("real")) fade(c, 0, 450);
-    else anims.push(c.animate([{ transform: "none" }, { transform: `translate(${c.dataset.dx}px,${c.dataset.dy}px) scale(${ZOOM})` }], { duration: 650, fill: "forwards", easing: "ease-in-out" })); }); });
-  at(5000, () => anims.push(pick.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 400, fill: "forwards" })));
-  at(5900, () => done(1200));
+  // the other lives crack along jigsaw seams and come apart like a puzzle
+  const NS = "http://www.w3.org/2000/svg", rnd = (a, b) => a + Math.random() * (b - a);
+  const defs = document.createElementNS(NS, "defs"); svg.prepend(defs);
+  function seams(c, n) {
+    const x = +c.dataset.x, y = +c.dataset.y, h = H + 22, pw = W / 3, ph = h / 2, r = Math.min(pw, ph) * .17, knobs = [];
+    for (let row = 0; row < 2; row++) for (let s = 1; s < 3; s++) knobs.push({ v: 1, cx: x + s * pw, cy: y + row * ph + ph / 2, a: row * 3 + s - 1, b: row * 3 + s, own: (row + s) % 2 ? "a" : "b" });
+    for (let col = 0; col < 3; col++) knobs.push({ v: 0, cx: x + col * pw + pw / 2, cy: y + ph, a: col, b: 3 + col, own: col % 2 ? "a" : "b" });
+    const d = knobs.map(k => k.v
+      ? `M${k.cx} ${k.cy - ph / 2} V${k.cy - r} A${r} ${r} 0 0 ${k.own === "a" ? 1 : 0} ${k.cx} ${k.cy + r} V${k.cy + ph / 2}`
+      : `M${k.cx - pw / 2} ${k.cy} H${k.cx - r} A${r} ${r} 0 0 ${k.own === "a" ? 0 : 1} ${k.cx + r} ${k.cy} H${k.cx + pw / 2}`).join(" ");
+    const g = document.createElementNS(NS, "path"); g.setAttribute("d", d); g.setAttribute("class", "seam"); g.style.opacity = 0; c.appendChild(g);
+    anims.push(g.animate([{ opacity: 0 }, { opacity: .55 }], { duration: 400, fill: "forwards" }));
+    c._pz = { x, y, pw, ph, r, knobs, n };
+  }
+  function shatter(c) {
+    const { x, y, pw, ph, r, knobs, n } = c._pz, op = getComputedStyle(c).opacity;
+    for (let p = 0; p < 6; p++) {
+      const row = Math.floor(p / 3), col = p % 3, id = `pz${n}-${p}`;
+      let m = `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${VW}" height="${VH}"><rect x="${x + col * pw}" y="${y + row * ph}" width="${pw}" height="${ph}" fill="#fff"/>`;
+      knobs.forEach(k => { const mine = (k.own === "a" ? k.a : k.b) === p, touch = k.a === p || k.b === p;
+        if (touch) m += `<circle cx="${k.cx}" cy="${k.cy}" r="${r}" fill="${mine ? "#fff" : "#000"}"/>`; });
+      defs.insertAdjacentHTML("beforeend", m + "</mask>");
+      const g = document.createElementNS(NS, "g"); g.setAttribute("mask", `url(#${id})`); g.style.opacity = op;
+      [...c.children].forEach(ch => g.appendChild(ch.cloneNode(true)));
+      g.querySelectorAll("path[pathLength]").forEach(q => q.style.strokeDashoffset = 0); g.querySelectorAll(".seam").forEach(q => q.style.opacity = .55);
+      svg.appendChild(g); g.style.transformBox = "fill-box"; g.style.transformOrigin = "50% 50%";
+      const dist = rnd(28, 56), ang = Math.atan2((row - .5) * 2 + rnd(-.5, .5), (col - 1) + rnd(-.6, .6));
+      anims.push(g.animate([{ transform: "none", opacity: op }, { opacity: op, offset: .4 }, { transform: `translate(${Math.cos(ang) * dist}px,${Math.sin(ang) * dist + 10}px) rotate(${rnd(-18, 18)}deg)`, opacity: 0 }],
+        { duration: rnd(1300, 1700), delay: rnd(0, 350), fill: "forwards", easing: "cubic-bezier(.3,0,.2,1)" }));
+    }
+    c.style.visibility = "hidden";
+  }
+  at(3900, () => cells.forEach((c, n) => { if (!c.classList.contains("real")) seams(c, n); }));
+  at(4600, () => { fade(line, 0, 300); cells.forEach(c => { if (!c.classList.contains("real")) shatter(c); }); });
+  at(5300, () => { cells.forEach(c => { if (c.classList.contains("real")) anims.push(c.animate([{ transform: "none" }, { transform: `translate(${c.dataset.dx}px,${c.dataset.dy}px) scale(${ZOOM})` }], { duration: 650, fill: "forwards", easing: "ease-in-out" })); }); });
+  at(5800, () => anims.push(pick.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 400, fill: "forwards" })));
+  at(6700, () => done(1200));
 
   let ended = false;
   function done(dur) {
