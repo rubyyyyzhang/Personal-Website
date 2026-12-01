@@ -1231,16 +1231,15 @@ addEventListener("hashchange", route); route();
   function reel(k, x, y, w, h, u) {
     const n = Math.round(w / 22); let holes = "";
     for (let i = 0; i < n; i++) { const hx = x + (i + .5) * w / n - 3; holes += `<rect class="hole" x="${hx}" y="${y + 3}" width="6" height="4" rx="1"/><rect class="hole" x="${hx}" y="${y + h - 7}" width="6" height="4" rx="1"/>`; }
-    return `<rect class="film" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>${holes}${sketch(k, x + 5, y + 10, w - 10, h - 20)}<text class="cap" x="${x}" y="${y + h + 10}" font-size="7">U-${u} · ${S[k].label}</text>`;
+    return `<rect class="film" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>${holes}${sketch(k, x + 6, y + 12, w - 12, h - 24)}<text class="cap" x="${x}" y="${y + h + 15}" font-size="10">U-${u} · ${S[k].label}</text>`;
   }
-  // a dense wall of small reels, all playing at once: 6 x 4 on wide screens, 3 x 6 on phones
-  const tall = innerHeight > innerWidth * 1.2, W = tall ? 118 : 116, H = 64;
-  const cols = tall ? 3 : 6, rows = tall ? 6 : 4, gapX = tall ? 8 : 12, gapY = tall ? 24 : 26;
-  const VW = tall ? 400 : 800, VH = tall ? 620 : 470, x0 = (VW - cols * W - (cols - 1) * gapX) / 2, y0 = tall ? 80 : 74;
-  const realAt = Math.floor((rows - 1) / 2) * cols + Math.floor((cols - 1) / 2), ZOOM = 1.9, LIFT = 1.12;
-  let deck = []; while (deck.length < cols * rows) deck = deck.concat(shuffle(lives));
-  const order = deck.slice(0, cols * rows); order[realAt] = "data";
-  const uni = order.map(k => k === "data" ? "0001" : String(1000 + Math.floor(Math.random() * 9000)));
+  // six reels, all playing at once: 3 x 2 on wide screens, 2 x 3 on phones; the real one last
+  const tall = innerHeight > innerWidth * 1.2, W = 210, H = 118;
+  const cols = tall ? 2 : 3, gapX = tall ? 40 : 35, gapY = tall ? 52 : 64;
+  const VW = tall ? 500 : 800, VH = tall ? 600 : 470, x0 = (VW - cols * W - (cols - 1) * gapX) / 2, y0 = tall ? 90 : 80;
+  const ZOOM = 1.12, LIFT = 1.12;
+  const order = shuffle(lives).concat("data");
+  const uni = order.map(k => S[k].u);
   const svg = box.querySelector("svg.clip"); svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
   svg.innerHTML = `<text class="line" x="${VW / 2}" y="44" font-size="20" text-anchor="middle" opacity="0">Every life, all at once.</text>` +
     order.map((k, i) => { const x = x0 + (i % cols) * (W + gapX), y = y0 + Math.floor(i / cols) * (H + gapY); return `<g class="cell${k === "data" ? " real" : ""}" data-dx="${VW / 2 - x - W / 2}" data-dy="${VH / 2 - y - H / 2}" style="transform-origin:${x + W / 2}px ${y + H / 2}px"><g class="lift" style="transform-origin:${x + W / 2}px ${y + H / 2}px">${reel(k, x, y, W, H, uni[i])}</g></g>`; }).join("");
@@ -1256,8 +1255,8 @@ addEventListener("hashchange", route); route();
   const fade = (el, to, dur) => anims.push(el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: to }], { duration: dur, fill: "forwards" }));
   cells.forEach((c, i) => {
     c.querySelectorAll("path[pathLength]").forEach(p => { p.style.strokeDasharray = 1; p.style.strokeDashoffset = 1;
-      anims.push(p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1000, delay: 100 + (i % 12) * 50 + Math.floor(i / 12) * 80, fill: "forwards", easing: "cubic-bezier(.4,.1,.3,1)" })); });
-    act(c, order[i], 1300 + (i % 8) * 60);
+      anims.push(p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1100, delay: 120 + i * 110, fill: "forwards", easing: "cubic-bezier(.4,.1,.3,1)" })); });
+    act(c, order[i], 1300 + i * 80);
   });
   at(1400, () => fade(line, 1, 400));
   // while the six movies play, the real one is already the lead: pink, a touch bigger, the others step back
