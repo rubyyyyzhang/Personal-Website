@@ -407,7 +407,7 @@ footer.f a { color:var(--ink); }
 
 /* background drawings behind the wave */
 .bgfx { position:absolute; inset:0; pointer-events:none; }
-.frag { position:absolute; width:var(--w); height:auto; opacity:0; transition:opacity .35s, transform .35s; filter:drop-shadow(0 0 2px var(--bg)) drop-shadow(0 0 2px var(--bg)); }
+.frag { position:absolute; width:var(--w); height:auto; opacity:.55; transition:opacity .35s, transform .35s; filter:drop-shadow(0 0 2px var(--bg)) drop-shadow(0 0 2px var(--bg)); }
 .frag.work { color:var(--blue); --acc:var(--blue); }
 .frag.life { color:var(--ink); --acc:var(--tomato); }
 .frag.lit { transform:scale(1.08); }
@@ -415,6 +415,8 @@ footer.f a { color:var(--ink); }
 .wave canvas { position:relative; }
 /* map is the background picture: the stage drops its own grid/dots, and the wave gets a paper-colored halo so it reads on top */
 .stage .tex.tw { background-image:none; }
+/* the wave area sits on a soft paper panel so the wave and its icons stand out from the map */
+.stage { background:color-mix(in srgb,var(--bg) 86%,transparent); box-shadow:0 0 48px 28px color-mix(in srgb,var(--bg) 86%,transparent); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); }
 .stage .tex.tl { background:radial-gradient(ellipse at 70% 40%, color-mix(in srgb,var(--butter) 9%,transparent), transparent 70%); }
 .stage .wave canvas { filter:drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 0 4px var(--bg)); }
 .stage.verse .wave canvas { filter:drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 0 4px var(--bg)) hue-rotate(140deg) saturate(1.3); }
@@ -895,7 +897,7 @@ const CHOICES = [
     fragEls.forEach(el => { const r = el.getBoundingClientRect(), cx = r.left + r.width / 2 - br.left, cy = r.top + r.height / 2 - br.top;
       let f = mx >= 0 ? Math.exp(-Math.pow(Math.hypot(cx - mx, cy - my) / 170, 2)) : 0;
       if (el.dataset.f === lit || (MODE === "all" && allPhase >= 1 && allPhase < 3 && CHOICE_FRAG.includes(el.dataset.f))) f = 1;
-      el.style.opacity = (.9 * f).toFixed(3); /* hidden at rest so the map stays clean */ el.classList.toggle("lit", f === 1); });
+      el.style.opacity = (.55 + .4 * f).toFixed(3); el.classList.toggle("lit", f === 1); });
   }
   function step() {
     // pull the wave toward the cursor, then let it spring back
