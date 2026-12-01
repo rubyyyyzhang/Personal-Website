@@ -407,7 +407,7 @@ footer.f a { color:var(--ink); }
 
 /* background drawings behind the wave */
 .bgfx { position:absolute; inset:0; pointer-events:none; }
-.frag { position:absolute; width:var(--w); height:auto; transition:opacity .35s, transform .35s; }
+.frag { position:absolute; width:var(--w); height:auto; opacity:0; transition:opacity .35s, transform .35s; filter:drop-shadow(0 0 2px var(--bg)) drop-shadow(0 0 2px var(--bg)); }
 .frag.work { color:var(--blue); --acc:var(--blue); }
 .frag.life { color:var(--ink); --acc:var(--tomato); }
 .frag.lit { transform:scale(1.08); }
@@ -895,7 +895,7 @@ const CHOICES = [
     fragEls.forEach(el => { const r = el.getBoundingClientRect(), cx = r.left + r.width / 2 - br.left, cy = r.top + r.height / 2 - br.top;
       let f = mx >= 0 ? Math.exp(-Math.pow(Math.hypot(cx - mx, cy - my) / 170, 2)) : 0;
       if (el.dataset.f === lit || (MODE === "all" && allPhase >= 1 && allPhase < 3 && CHOICE_FRAG.includes(el.dataset.f))) f = 1;
-      el.style.opacity = (.16 + .74 * f).toFixed(3); el.classList.toggle("lit", f === 1); });
+      el.style.opacity = (.9 * f).toFixed(3); /* hidden at rest so the map stays clean */ el.classList.toggle("lit", f === 1); });
   }
   function step() {
     // pull the wave toward the cursor, then let it spring back
