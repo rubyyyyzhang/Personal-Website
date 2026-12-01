@@ -444,7 +444,6 @@ footer.f a { color:var(--ink); }
 .intro .real .film { stroke:var(--pink); }
 .intro .chosen .lead, .intro .chosen .ghost { stroke:var(--pink); transition:stroke .5s; }
 .intro .chosen .film { stroke-width:1.6; }
-.intro .ring { stroke:var(--pink); fill:none; stroke-linecap:round; }
 .intro .pick { font-family:'Inter Tight',system-ui,sans-serif; fill:var(--pink); }
 .intro .line { font-family:'Inter Tight',system-ui,sans-serif; fill:var(--ink); }
 .intro .skip { position:absolute; top:max(18px,calc(env(safe-area-inset-top,0px) + 12px)); right:max(18px,calc(env(safe-area-inset-right,0px) + 12px)); font:500 11px 'IBM Plex Mono',monospace; letter-spacing:.09em; text-transform:uppercase; color:var(--soft); background:none; border:1px solid var(--hair); border-radius:999px; padding:7px 13px; cursor:pointer; }
@@ -1243,11 +1242,10 @@ addEventListener("hashchange", route); route();
   const svg = box.querySelector("svg.clip"); svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
   svg.innerHTML = `<text class="line" x="${VW / 2}" y="44" font-size="20" text-anchor="middle" opacity="0">Every life, all at once.</text>` +
     order.map((k, i) => { const x = x0 + (i % cols) * (W + gapX), y = y0 + Math.floor(i / cols) * (H + gapY); return `<g class="cell${k === "data" ? " real" : ""}" data-dx="${VW / 2 - x - W / 2}" data-dy="${VH / 2 - y - H / 2}" style="transform-origin:${x + W / 2}px ${y + H / 2}px"><g class="lift" style="transform-origin:${x + W / 2}px ${y + H / 2}px">${reel(k, x, y, W, H, uni[i])}</g></g>`; }).join("");
-  // the real one gets circled in pink pencil at the end
-  const cx = VW / 2, cy = VH / 2, rx = W * LIFT * ZOOM / 2 + 30, ry = H * LIFT * ZOOM / 2 + 36;
-  svg.insertAdjacentHTML("beforeend", `<path class="ring" pathLength="1" stroke-width="2.2" filter="url(#pencil)" opacity="0" d="M${cx - rx} ${cy + 8} A${rx} ${ry} -3 1 1 ${cx + rx} ${cy - 8} A${rx} ${ry} -3 1 1 ${cx - rx + 6} ${cy - 4}"/>` +
-    `<text class="pick" x="${cx}" y="${cy + ry + 34}" font-size="22" text-anchor="middle" opacity="0">This one.</text>`);
-  const cells = [...svg.querySelectorAll(".cell")], line = svg.querySelector(".line"), ring = svg.querySelector(".ring"), pick = svg.querySelector(".pick");
+  // the real one gets a short caption at the end
+  const cx = VW / 2, cy = VH / 2, rx = W * LIFT * ZOOM / 2 + 30, ry = H * LIFT * ZOOM / 2 + 18;
+  svg.insertAdjacentHTML("beforeend", `<text class="pick" x="${cx}" y="${cy + ry + 34}" font-size="22" text-anchor="middle" opacity="0">This one.</text>`);
+  const cells = [...svg.querySelectorAll(".cell")], line = svg.querySelector(".line"), pick = svg.querySelector(".pick");
   box.hidden = false; document.documentElement.style.overflow = "hidden";
 
   const timers = [], anims = [];
@@ -1265,10 +1263,8 @@ addEventListener("hashchange", route); route();
     else fade(c, .6, 700); }));
   at(4500, () => { fade(line, 0, 300); cells.forEach(c => { if (!c.classList.contains("real")) fade(c, 0, 450);
     else anims.push(c.animate([{ transform: "none" }, { transform: `translate(${c.dataset.dx}px,${c.dataset.dy}px) scale(${ZOOM})` }], { duration: 650, fill: "forwards", easing: "ease-in-out" })); }); });
-  at(5100, () => { ring.style.opacity = 1; ring.style.strokeDasharray = 1;
-    anims.push(ring.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 700, fill: "forwards", easing: "cubic-bezier(.5,.1,.3,1)" }));
-    anims.push(pick.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 400, delay: 450, fill: "forwards" })); });
-  at(6500, () => done(600));
+  at(5000, () => anims.push(pick.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 400, fill: "forwards" })));
+  at(6000, () => done(600));
 
   let ended = false;
   function done(dur) {
