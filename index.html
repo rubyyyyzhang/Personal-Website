@@ -434,7 +434,7 @@ footer.f a { color:var(--ink); }
 /* ---------- opening clip: every life, all at once (pencil reels) ---------- */
 .intro { position:fixed; inset:0; z-index:100; background:var(--bg); display:grid; place-items:center; padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px)); cursor:pointer; }
 .intro[hidden] { display:none; }
-.intro svg.clip { width:min(100%,1100px); height:auto; max-height:100%; color:var(--ink); }
+.intro svg.clip { transform-origin:50% 50%; width:min(100%,1100px); height:auto; max-height:100%; color:var(--ink); }
 .intro .lead { stroke:currentColor; fill:none; stroke-linecap:round; stroke-linejoin:round; }
 .intro .ghost { stroke:currentColor; opacity:.35; fill:none; stroke-linecap:round; }
 .intro .film { stroke:var(--soft); fill:none; }
@@ -1264,16 +1264,20 @@ addEventListener("hashchange", route); route();
   at(4500, () => { fade(line, 0, 300); cells.forEach(c => { if (!c.classList.contains("real")) fade(c, 0, 450);
     else anims.push(c.animate([{ transform: "none" }, { transform: `translate(${c.dataset.dx}px,${c.dataset.dy}px) scale(${ZOOM})` }], { duration: 650, fill: "forwards", easing: "ease-in-out" })); }); });
   at(5000, () => anims.push(pick.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 400, fill: "forwards" })));
-  at(6000, () => done(600));
+  at(5900, () => done(1200));
 
   let ended = false;
   function done(dur) {
     if (ended) return; ended = true; timers.forEach(clearTimeout);
     ["keydown", "wheel", "touchstart"].forEach(e => removeEventListener(e, skip, true));
-    const a = box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur, fill: "forwards", easing: "ease-out" });
+    // soft handover: the clip drifts back and blurs, the paper lifts, and the page rises in underneath
+    const ease = "cubic-bezier(.4,0,.2,1)", page = document.querySelector(".wrap");
+    svg.animate([{ opacity: 1, transform: "scale(1)", filter: "blur(0)" }, { opacity: 0, transform: "scale(.96)", filter: "blur(3px)" }], { duration: dur * .8, fill: "forwards", easing: ease });
+    if (page) page.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: dur * 1.3, delay: dur * .3, easing: ease, fill: "backwards" });
+    const a = box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur, delay: dur * .3, fill: "forwards", easing: ease });
     a.onfinish = () => { box.hidden = true; anims.forEach(x => x.cancel()); document.documentElement.style.overflow = ""; if (force) history.replaceState(null, "", location.pathname + location.search); };
   }
-  function skip(e) { if (e && e.type !== "click") { e.preventDefault(); e.stopPropagation(); } done(250); }
+  function skip(e) { if (e && e.type !== "click") { e.preventDefault(); e.stopPropagation(); } done(450); }
   box.addEventListener("click", skip);
   ["keydown", "wheel", "touchstart"].forEach(e => addEventListener(e, skip, { capture: true, passive: false }));
 })();
