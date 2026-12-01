@@ -47,16 +47,23 @@ nav.top .links a[aria-current="page"] { border-color:var(--hair); background:var
 /* ---------- NYC map behind the name ---------- */
 .head { position:relative; isolation:isolate; }
 .head > :not(.nyc) { position:relative; z-index:1; }
-.nyc { position:absolute; left:50%; width:100vw; margin-left:-50vw; top:-110px; height:calc(100% + 170px); z-index:0; pointer-events:none; color:var(--blue);
-  -webkit-mask-image:radial-gradient(ellipse 58% 78% at 50% 48%, #000 38%, transparent 100%); mask-image:radial-gradient(ellipse 58% 78% at 50% 48%, #000 38%, transparent 100%); }
+.nyc { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; color:var(--blue);
+  -webkit-mask-image:radial-gradient(ellipse 90% 85% at 50% 22%, #000 30%, #0006 100%); mask-image:radial-gradient(ellipse 90% 85% at 50% 22%, #000 30%, #0006 100%); }
+.wrap { z-index:1; }
 .nyc .far { opacity:.55; }
-.nyc.base { opacity:.24; }
+.nyc.base { opacity:.2; }
 .head { cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
 .head.dragging { cursor:grabbing; }
-.head.dragging .nyc.base { opacity:.34; }
+body.map-drag .nyc.base { opacity:.3; }
 .nyc.lit { opacity:0; transition:opacity .4s; color:var(--blue);
   -webkit-mask-image:radial-gradient(circle 170px at var(--mx,50%) var(--my,50%), #000, transparent); mask-image:radial-gradient(circle 170px at var(--mx,50%) var(--my,50%), #000, transparent); }
 .nyc .ring { transform-box:fill-box; transform-origin:center; animation:nycping 2.6s ease-out infinite; }
+.mapz { position:fixed; right:max(16px, env(safe-area-inset-right,0px)); bottom:calc(16px + env(safe-area-inset-bottom,0px)); z-index:20; display:flex; align-items:center; gap:2px; padding:4px; border-radius:999px; background:var(--tile); border:1px solid var(--hair); box-shadow:0 6px 20px #0000000f; font:500 10.5px 'IBM Plex Mono',monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); }
+.mapz span { padding:0 6px; }
+.mapz button { font:500 15px/1 'IBM Plex Mono',monospace; width:30px; height:30px; border-radius:50%; border:0; background:none; color:var(--ink); cursor:pointer; }
+.mapz button:hover { background:var(--hair); }
+.mapz button:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
+@media (max-width:520px) { .mapz { bottom:calc(64px + env(safe-area-inset-bottom,0px)); } }
 @keyframes nycping { from { transform:scale(.4); opacity:.9 } to { transform:scale(1.8); opacity:0 } }
 @media (prefers-reduced-motion: reduce) { .nyc .ring { animation:none; } }
 
@@ -995,29 +1002,36 @@ const CHOICES = [
       <g fill="currentColor" stroke="none" font-family="IBM Plex Mono, monospace" font-size="19" letter-spacing="4" text-anchor="middle">${labels}</g>
       <circle cx="-160" cy="14" r="5" fill="var(--tomato)" stroke="none" class="here"/><circle cx="-160" cy="14" r="12" stroke="var(--tomato)" class="ring"/>
     </g></g></svg>`;
-  head.insertAdjacentHTML("afterbegin", svg("base") + svg("lit"));
-  const lit = head.querySelector(".nyc.lit"), maps = head.querySelectorAll(".nyc");
+  document.body.insertAdjacentHTML("afterbegin", svg("base") + svg("lit"));  // whole-page background, fixed behind everything
+  const lit = document.querySelector(".nyc.lit"), maps = document.querySelectorAll(".nyc");
   // 1 map unit = 1 screen px, anchored on the name, so wider screens see more of the city instead of a stretched strip
+  let cy0 = 190;
   const fit = () => { const r = maps[0].getBoundingClientRect(), h = head.getBoundingClientRect(); if (!r.width) return;
-    const cx = h.left + h.width / 2 - r.left, cy = h.top + h.height / 2 - r.top;
+    if (h.height) cy0 = h.top + scrollY + h.height / 2;                         // where the name sits with the page at the top
+    const cx = r.width / 2, cy = cy0;
     maps.forEach(m => m.setAttribute("viewBox", `${(600 - cx).toFixed(1)} ${(150 - cy).toFixed(1)} ${r.width.toFixed(1)} ${r.height.toFixed(1)}`)); };
   fit(); addEventListener("resize", fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(head);
   head.addEventListener("pointermove", e => { const r = lit.getBoundingClientRect(); lit.style.setProperty("--mx", (e.clientX - r.left) + "px"); lit.style.setProperty("--my", (e.clientY - r.top) + "px"); lit.style.opacity = 1; });
   head.addEventListener("pointerleave", () => lit.style.opacity = 0);
   // drag to pan the map
-  const pans = head.querySelectorAll(".nyc .pan"); let ox = 0, oy = 0, drag = null;
-  const apply = () => pans.forEach(p => p.setAttribute("transform", `translate(${ox} ${oy})`));
+  const pans = document.querySelectorAll(".nyc .pan"); let ox = 0, oy = 0, z = 1, drag = null;
+  const apply = () => pans.forEach(p => p.setAttribute("transform", `translate(${ox} ${oy}) translate(600 150) scale(${z}) translate(-600 -150)`));
+  // zoom: +/− buttons anywhere, pinch or ctrl+scroll over the name
+  const zoom = f => { z = Math.max(.5, Math.min(3, z * f)); apply(); };
+  document.body.insertAdjacentHTML("beforeend", `<div class="mapz" role="group" aria-label="Map zoom"><button type="button" data-z="out" aria-label="Zoom map out">−</button><span>Map</span><button type="button" data-z="in" aria-label="Zoom map in">+</button></div>`);
+  document.querySelector(".mapz").addEventListener("click", e => { const b = e.target.closest("button"); if (b) zoom(b.dataset.z === "in" ? 1.25 : .8); });
+  head.addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); zoom(Math.exp(-e.deltaY * .01)); }, { passive: false });
   head.addEventListener("pointerdown", e => {
     if (e.button) return;
     drag = { x: e.clientX, y: e.clientY, ox, oy, k: 1 };
-    head.setPointerCapture(e.pointerId); head.classList.add("dragging");
+    head.setPointerCapture(e.pointerId); head.classList.add("dragging"); document.body.classList.add("map-drag");
   });
   head.addEventListener("pointermove", e => { if (!drag) return;
     ox = Math.max(-700, Math.min(700, drag.ox + (e.clientX - drag.x) / drag.k));
     oy = Math.max(-420, Math.min(420, drag.oy + (e.clientY - drag.y) / drag.k)); apply(); });
-  const end = () => { drag = null; head.classList.remove("dragging"); };
+  const end = () => { drag = null; head.classList.remove("dragging"); document.body.classList.remove("map-drag"); };
   head.addEventListener("pointerup", end); head.addEventListener("pointercancel", end);
-  head.addEventListener("dblclick", () => { ox = oy = 0; apply(); });
+  head.addEventListener("dblclick", () => { ox = oy = 0; z = 1; apply(); });
 })();
 
 // ---------- name: each letter has other lives (other fonts) ----------
