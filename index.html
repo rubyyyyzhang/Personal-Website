@@ -47,8 +47,9 @@ nav.top .links a[aria-current="page"] { border-color:var(--hair); background:var
 /* ---------- NYC map behind the name ---------- */
 .head { position:relative; isolation:isolate; }
 .head > :not(.nyc) { position:relative; z-index:1; }
-.nyc { position:absolute; left:0; right:0; top:-28px; bottom:-26px; width:100%; height:calc(100% + 54px); z-index:0; pointer-events:none; color:var(--blue);
-  -webkit-mask-image:radial-gradient(ellipse 72% 80% at 50% 50%, #000 45%, transparent 85%); mask-image:radial-gradient(ellipse 72% 80% at 50% 50%, #000 45%, transparent 85%); }
+.nyc { position:absolute; left:50%; width:100vw; margin-left:-50vw; top:-110px; height:calc(100% + 170px); z-index:0; pointer-events:none; color:var(--blue);
+  -webkit-mask-image:radial-gradient(ellipse 58% 78% at 50% 48%, #000 38%, transparent 100%); mask-image:radial-gradient(ellipse 58% 78% at 50% 48%, #000 38%, transparent 100%); }
+.nyc .far { opacity:.55; }
 .nyc.base { opacity:.24; }
 .head { cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
 .head.dragging { cursor:grabbing; }
@@ -967,42 +968,53 @@ const CHOICES = [
   const AV = [-560,-480,-400,-320,-240,-160,-80,0,60,120,180,250,330,410,470]; // west shore … east shore (local x)
   const W0 = AV[0], E0 = AV[AV.length-1], P0 = -240, P1 = 0, PS = -110;      // park: 8th–5th Ave, north of 59th
   let g = "";
-  for (let y = -1000; y <= 1000; y += 26) {                                       // streets
+  const Y0 = -1500, Y1 = 1500;                                                    // long enough for tall screens
+  for (let y = Y0; y <= Y1; y += 26) {                                            // streets
     if (y < PS) g += `<path d="M${W0} ${y} H${P0} M${P1} ${y} H${E0}"/>`;
     else g += `<path d="M${W0} ${y} H${E0}"/>`;
   }
   AV.slice(1,-1).forEach((x,i) => {                                             // avenues (5th a bit stronger)
     const park = x > P0 && x < P1;
-    g += `<path d="M${x} ${park ? PS : -1000} V1000" ${x===0||x===-240 ? 'stroke-width="1.6"' : ''}/>`;
+    g += `<path d="M${x} ${park ? PS : Y0} V${Y1}" ${x===0||x===-240 ? 'stroke-width="1.6"' : ''}/>`;
   });
   g += `<rect x="${P0}" y="-1040" width="${P1-P0}" height="${PS+1040}" stroke-width="1.6"/>`;  // Central Park
   g += `<path d="M-200 -200 q30 -40 70 -20 t70 10" opacity=".7"/><ellipse cx="-120" cy="-300" rx="46" ry="22" opacity=".7"/>`;
-  g += `<path d="M-240 ${PS} L260 1000" stroke-width="2.2" class="bway"/>`;            // Broadway
-  const shore = (x, s) => { let d = `M${x} -1100`; for (let y = -1100; y <= 1100; y += 40) d += ` L${x + s*(8*Math.sin(y/70) + 6*Math.sin(y/23))} ${y}`; return d; };
+  g += `<path d="M-240 ${PS} L460 ${Y1}" stroke-width="2.2" class="bway"/>`;            // Broadway
+  const shore = (x, s, a = -1700, b = 1700) => { let d = `M${x} ${a}`; for (let y = a; y <= b; y += 40) d += ` L${x + s*(8*Math.sin(y/70) + 6*Math.sin(y/23))} ${y}`; return d; };
   g += `<path d="${shore(W0-10,1)}" stroke-width="1.6"/><path d="${shore(E0+10,1)}" stroke-width="1.6"/>`;
-  for (let y = -1100; y <= 1100; y += 18) { g += `<path d="M${W0-60} ${y} h14 M${W0-130} ${y+9} h14 M${E0+50} ${y} h14 M${E0+120} ${y+9} h14" opacity=".55"/>`; } // water ticks
+  const NJ = W0 - 420, BK = E0 + 300;                                               // far shores: New Jersey, Brooklyn & Queens
+  for (let y = -1700; y <= 1700; y += 18) { g += `<path d="M${W0-60} ${y} h14 M${W0-130} ${y+9} h14 M${W0-250} ${y} h14 M${W0-340} ${y+9} h14 M${E0+50} ${y} h14 M${E0+120} ${y+9} h14 M${E0+210} ${y} h14" opacity=".55"/>`; } // water ticks
+  let far = `<path d="${shore(NJ,-1)}" stroke-width="1.6"/><path d="${shore(BK,1)}" stroke-width="1.6"/>`;
+  for (let y = -1700; y <= 1700; y += 52) far += `<path d="M${NJ-3400} ${y} H${NJ-14} M${BK+14} ${y} H${BK+3400}"/>`;
+  for (let x = 90; x <= 3400; x += 120) far += `<path d="M${NJ-x} -1700 V1700 M${BK+x} -1700 V1700"/>`;
+  g += `<g class="far">${far}</g>`;
   const txt = (x,y,t,r=0) => `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})">${t}</text>`;
-  const labels = txt(-120,-240,"CENTRAL PARK") + txt(-150,90,"BROADWAY",-61) + txt(W0-110,40,"HUDSON",-90) + txt(E0+90,40,"EAST RIVER",-90);
-  const svg = cls => `<svg class="nyc ${cls}" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  const labels = txt(-120,-240,"CENTRAL PARK") + txt(-150,90,"BROADWAY",-61) + txt(W0-110,40,"HUDSON",-90) + txt(E0+90,40,"EAST RIVER",-90) + txt(NJ-200,-60,"NEW JERSEY",-90) + txt(BK+200,-420,"QUEENS",-90) + txt(BK+200,560,"BROOKLYN",-90);
+  const svg = cls => `<svg class="nyc ${cls}" viewBox="0 0 1200 300" aria-hidden="true">
     <g class="pan"><g transform="translate(600 190) scale(.52) rotate(29)" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke">${g}
       <g fill="currentColor" stroke="none" font-family="IBM Plex Mono, monospace" font-size="19" letter-spacing="4" text-anchor="middle">${labels}</g>
       <circle cx="-160" cy="14" r="5" fill="var(--tomato)" stroke="none" class="here"/><circle cx="-160" cy="14" r="12" stroke="var(--tomato)" class="ring"/>
     </g></g></svg>`;
   head.insertAdjacentHTML("afterbegin", svg("base") + svg("lit"));
-  const lit = head.querySelector(".nyc.lit");
-  head.addEventListener("pointermove", e => { const r = head.getBoundingClientRect(); lit.style.setProperty("--mx", (e.clientX - r.left) + "px"); lit.style.setProperty("--my", (e.clientY - r.top) + "px"); lit.style.opacity = 1; });
+  const lit = head.querySelector(".nyc.lit"), maps = head.querySelectorAll(".nyc");
+  // 1 map unit = 1 screen px, anchored on the name, so wider screens see more of the city instead of a stretched strip
+  const fit = () => { const r = maps[0].getBoundingClientRect(), h = head.getBoundingClientRect(); if (!r.width) return;
+    const cx = h.left + h.width / 2 - r.left, cy = h.top + h.height / 2 - r.top;
+    maps.forEach(m => m.setAttribute("viewBox", `${(600 - cx).toFixed(1)} ${(150 - cy).toFixed(1)} ${r.width.toFixed(1)} ${r.height.toFixed(1)}`)); };
+  fit(); addEventListener("resize", fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(head);
+  head.addEventListener("pointermove", e => { const r = lit.getBoundingClientRect(); lit.style.setProperty("--mx", (e.clientX - r.left) + "px"); lit.style.setProperty("--my", (e.clientY - r.top) + "px"); lit.style.opacity = 1; });
   head.addEventListener("pointerleave", () => lit.style.opacity = 0);
   // drag to pan the map
   const pans = head.querySelectorAll(".nyc .pan"); let ox = 0, oy = 0, drag = null;
   const apply = () => pans.forEach(p => p.setAttribute("transform", `translate(${ox} ${oy})`));
   head.addEventListener("pointerdown", e => {
-    if (e.button) return; const r = head.querySelector(".nyc").getBoundingClientRect();
-    drag = { x: e.clientX, y: e.clientY, ox, oy, k: Math.max(r.width / 1200, r.height / 300) };
+    if (e.button) return;
+    drag = { x: e.clientX, y: e.clientY, ox, oy, k: 1 };
     head.setPointerCapture(e.pointerId); head.classList.add("dragging");
   });
   head.addEventListener("pointermove", e => { if (!drag) return;
-    ox = Math.max(-420, Math.min(420, drag.ox + (e.clientX - drag.x) / drag.k));
-    oy = Math.max(-260, Math.min(260, drag.oy + (e.clientY - drag.y) / drag.k)); apply(); });
+    ox = Math.max(-700, Math.min(700, drag.ox + (e.clientX - drag.x) / drag.k));
+    oy = Math.max(-420, Math.min(420, drag.oy + (e.clientY - drag.y) / drag.k)); apply(); });
   const end = () => { drag = null; head.classList.remove("dragging"); };
   head.addEventListener("pointerup", end); head.addEventListener("pointercancel", end);
   head.addEventListener("dblclick", () => { ox = oy = 0; apply(); });
