@@ -444,7 +444,8 @@ footer.f a { color:var(--ink); }
 .intro .real .film { stroke:var(--pink); }
 .intro .chosen .lead, .intro .chosen .ghost { stroke:var(--pink); transition:stroke .5s; }
 .intro .chosen .film { stroke-width:1.6; }
-.intro .pick { font-family:'Inter Tight',system-ui,sans-serif; fill:var(--pink); }
+.intro .film, .intro .cap { transition:stroke .5s, fill .5s; }
+.intro .seam { stroke:var(--ink); fill:none; stroke-width:.9; }
 .intro .line { font-family:'Inter Tight',system-ui,sans-serif; fill:var(--ink); }
 .intro .skip { position:absolute; top:max(18px,calc(env(safe-area-inset-top,0px) + 12px)); right:max(18px,calc(env(safe-area-inset-right,0px) + 12px)); font:500 11px 'IBM Plex Mono',monospace; letter-spacing:.09em; text-transform:uppercase; color:var(--soft); background:none; border:1px solid var(--hair); border-radius:999px; padding:7px 13px; cursor:pointer; }
 .intro .skip:focus-visible { outline:2px solid var(--pink); outline-offset:2px; }
@@ -1201,6 +1202,7 @@ addEventListener("hashchange", route); route();
     blogger:{label:"Blogger", u:"2093", d:["M20 14 H132 V80 H20 Z","M20 24 H132","M26 19 h1 M31 19 h1 M36 19 h1","M30 34 H96","M30 46 H122","M30 54 H116","M30 62 H108","M112 58 V66","M138 70 H152 V86 Q145 92 138 86 Z","M152 74 Q158 78 152 82","M142 64 Q140 60 143 56 M148 64 Q146 60 149 56"]},
     gallery:{label:"Gallery owner", u:"3361", d:["M8 88 H152","M20 20 H56 V60 H20 Z","M24 55 L34 41 L42 49 L48 43 L52 55","M66 14 H100 V48 H66 Z","M76 31 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0","M110 24 H140 V62 H110 Z","M114 34 H136 M114 42 H130 M114 50 H134","M50 76 H110 M56 76 V88 M104 76 V88","M141 66 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0"]},
     designer:{label:"Designer", u:"4580", d:["M80 10 V20","M74 10 H86","M60 30 Q80 18 100 30","M60 30 Q64 46 70 52 Q60 70 56 86 H104 Q100 70 90 52 Q96 46 100 30","M70 52 Q80 56 90 52","M80 86 V94","M68 96 H92","M112 30 Q126 46 116 62 Q108 76 124 88","M116 40 l5 -2","M119 50 l5 -1","M117 60 l5 0"]},
+    bookshop:{label:"Bookshop owner", u:"7731", d:["M28 12 H132 V90 H28 Z","M28 38 H132","M28 64 H132","M36 38 V18","M43 38 V21","M50 38 V16","M57 38 V22","M70 38 L80 20","M96 38 V20","M103 38 V17","M110 38 V22","M117 38 V19","M36 64 V44","M44 64 V47","M52 64 V42","M84 64 V45","M92 64 V43","M100 64 V46","M108 64 V44","M36 90 V70","M44 90 V73","M58 90 V68","M66 90 V72","M74 90 V69","M110 90 V71","M118 90 V74"]},
     data:{label:"Data scientist", u:"0001", d:["M40 22 H120 V72 H40 Z","M30 74 H130 L122 84 H38 Z","M48 30 V66 H112","M48 62 L62 52 L74 56 L88 38 L100 44 L112 28","M86 38 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0","M110 28 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0"]}
   };
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -1216,6 +1218,7 @@ addEventListener("hashchange", route); route();
     perfumer: [{ i: [4], kf: [{ scale: 1 }, { scale: .7 }, { scale: 1 }], box: 1, o: "50% 50%", dur: 700, it: 4 }, { i: [5], kf: [{ opacity: 0, translate: "4px 0" }, { opacity: 1, translate: "0 0" }, { opacity: 0, translate: "-8px -2px" }], dur: 700, it: 4 }, { i: [7, 8, 9], kf: sway(8), o: "24px 90px", dur: 1100, it: 3 }],
     blogger: [{ i: [3, 4, 5, 6], redraw: 1, dur: 1300, it: 2 }, { i: [7], kf: [{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }], dur: 500, it: 6 }, { i: [10], kf: [{ opacity: .2, translate: "0 3px" }, { opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 -5px" }], dur: 900, it: 3 }],
     gallery: [{ i: [1, 2], kf: sway(5), o: "38px 20px", dur: 1100, it: 3 }, { i: [5, 6], kf: sway(-5), o: "125px 24px", dur: 1000, it: 3 }, { i: [8], kf: [{ scale: 1 }, { scale: 2 }, { scale: 1 }], box: 1, o: "50% 50%", dur: 600, it: 4 }],
+    bookshop: [{ i: [7], kf: sway(10), o: "70px 38px", dur: 900, it: 3 }, { i: [14], kf: [{ translate: "0 0" }, { translate: "0 -6px" }, { translate: "0 0" }], dur: 800, it: 3 }, { i: [22], kf: [{ translate: "0 0" }, { translate: "5px 0" }, { translate: "0 0" }], dur: 1000, it: 2 }],
     designer: [{ i: [0, 1, 2, 3, 4, 5, 6], kf: sway(5), o: "80px 96px", dur: 1100, it: 3 }, { i: [7, 8, 9, 10], kf: sway(-8), box: 1, o: "0 0", dur: 900, it: 3 }],
     data: [{ i: [3], redraw: 1, dur: 1400, it: 2 }, { i: [4, 5], kf: [{ scale: 1 }, { scale: 1.8 }, { scale: 1 }], box: 1, o: "50% 50%", dur: 700, it: 4 }]
   };
@@ -1237,15 +1240,12 @@ addEventListener("hashchange", route); route();
   const cols = tall ? 2 : 3, gapX = tall ? 40 : 35, gapY = tall ? 52 : 64;
   const VW = tall ? 500 : 800, VH = tall ? 600 : 470, x0 = (VW - cols * W - (cols - 1) * gapX) / 2, y0 = tall ? 90 : 80;
   const ZOOM = 1.12, LIFT = 1.12;
-  const order = shuffle(lives).concat("data");
+  const order = shuffle([...lives, "bookshop"]);   // data scientist is not one of the six: it only shows up when the puzzle comes together
   const uni = order.map(k => S[k].u);
   const svg = box.querySelector("svg.clip"); svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
   svg.innerHTML = `<text class="line" x="${VW / 2}" y="44" font-size="20" text-anchor="middle" opacity="0">Every life, all at once.</text>` +
-    order.map((k, i) => { const x = x0 + (i % cols) * (W + gapX), y = y0 + Math.floor(i / cols) * (H + gapY); return `<g class="cell${k === "data" ? " real" : ""}" data-dx="${VW / 2 - x - W / 2}" data-dy="${VH / 2 - y - H / 2}" style="transform-origin:${x + W / 2}px ${y + H / 2}px"><g class="lift" style="transform-origin:${x + W / 2}px ${y + H / 2}px">${reel(k, x, y, W, H, uni[i])}</g></g>`; }).join("");
-  // the real one gets a short caption at the end
-  const cx = VW / 2, cy = VH / 2, rx = W * LIFT * ZOOM / 2 + 30, ry = H * LIFT * ZOOM / 2 + 18;
-  svg.insertAdjacentHTML("beforeend", `<text class="pick" x="${cx}" y="${cy + ry + 34}" font-size="22" text-anchor="middle" opacity="0">This one.</text>`);
-  const cells = [...svg.querySelectorAll(".cell")], line = svg.querySelector(".line"), pick = svg.querySelector(".pick");
+    order.map((k, i) => { const x = x0 + (i % cols) * (W + gapX), y = y0 + Math.floor(i / cols) * (H + gapY); return `<g class="cell${k === "data" ? " real" : ""}" data-x="${x}" data-y="${y}" data-dx="${VW / 2 - x - W / 2}" data-dy="${VH / 2 - y - H / 2}" style="transform-origin:${x + W / 2}px ${y + H / 2}px"><g class="lift" style="transform-origin:${x + W / 2}px ${y + H / 2}px">${reel(k, x, y, W, H, uni[i])}</g></g>`; }).join("");
+  const cells = [...svg.querySelectorAll(".cell")], line = svg.querySelector(".line");
   box.hidden = false; document.documentElement.style.overflow = "hidden";
 
   const timers = [], anims = [];
@@ -1257,14 +1257,67 @@ addEventListener("hashchange", route); route();
     act(c, order[i], 1300 + i * 80);
   });
   at(1400, () => fade(line, 1, 400));
-  // while the six movies play, the real one is already the lead: pink, a touch bigger, the others step back
-  at(1300, () => cells.forEach(c => { if (c.classList.contains("real")) { c.classList.add("chosen");
-      anims.push(c.querySelector(".lift").animate([{ scale: 1 }, { scale: LIFT }, { scale: 1.06 }, { scale: LIFT }], { duration: 3200, fill: "forwards", easing: "ease-in-out" })); }
-    else fade(c, .6, 700); }));
-  at(4500, () => { fade(line, 0, 300); cells.forEach(c => { if (!c.classList.contains("real")) fade(c, 0, 450);
-    else anims.push(c.animate([{ transform: "none" }, { transform: `translate(${c.dataset.dx}px,${c.dataset.dy}px) scale(${ZOOM})` }], { duration: 650, fill: "forwards", easing: "ease-in-out" })); }); });
-  at(5000, () => anims.push(pick.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 400, fill: "forwards" })));
-  at(5900, () => done(1200));
+  // the other lives crack along jigsaw seams and come apart like a puzzle
+  const NS = "http://www.w3.org/2000/svg", rnd = (a, b) => a + Math.random() * (b - a);
+  const defs = document.createElementNS(NS, "defs"); svg.prepend(defs);
+  function seams(c, n) {
+    const x = +c.dataset.x, y = +c.dataset.y, h = H + 22, pw = W / 3, ph = h / 2, r = Math.min(pw, ph) * .17, knobs = [];
+    for (let row = 0; row < 2; row++) for (let s = 1; s < 3; s++) knobs.push({ v: 1, cx: x + s * pw, cy: y + row * ph + ph / 2, a: row * 3 + s - 1, b: row * 3 + s, own: (row + s) % 2 ? "a" : "b" });
+    for (let col = 0; col < 3; col++) knobs.push({ v: 0, cx: x + col * pw + pw / 2, cy: y + ph, a: col, b: 3 + col, own: col % 2 ? "a" : "b" });
+    const d = knobs.map(k => k.v
+      ? `M${k.cx} ${k.cy - ph / 2} V${k.cy - r} A${r} ${r} 0 0 ${k.own === "a" ? 1 : 0} ${k.cx} ${k.cy + r} V${k.cy + ph / 2}`
+      : `M${k.cx - pw / 2} ${k.cy} H${k.cx - r} A${r} ${r} 0 0 ${k.own === "a" ? 0 : 1} ${k.cx + r} ${k.cy} H${k.cx + pw / 2}`).join(" ");
+    const g = document.createElementNS(NS, "path"); g.setAttribute("d", d); g.setAttribute("class", "seam"); g.style.opacity = 0; c.appendChild(g);
+    anims.push(g.animate([{ opacity: 0 }, { opacity: .35 }], { duration: 400, fill: "forwards" }));
+    c._pz = { x, y, pw, ph, r, knobs, n };
+  }
+  // every life breaks into pieces and the pieces shuffle together fast; then six of them come back together as a life
+  // that was never on screen: data scientist
+  const GROW = 1.35, pieces = [], dataPieces = [];
+  // the shuffle runs on a beat: pieces jump wide across the screen on each beat, then gather into a pile
+  const BEAT = 340, BEATS = 4;
+  const spot = (b) => { const k = b < BEATS - 1 ? 1 : .32; return { x: VW / 2 + rnd(-1, 1) * VW * .46 * k, y: VH / 2 + rnd(-1, 1) * VH * .42 * k, r: rnd(-60, 60) * (b < BEATS - 1 ? 1 : .6) }; };
+  const place = (pt, pcx, pcy) => `translate(${pt.x - pcx}px,${pt.y - pcy}px) rotate(${pt.r}deg)`;
+  function shatter(c, given) {
+    const { x, y, pw, ph, r, knobs, n } = c._pz, op = given ? 1 : +getComputedStyle(c).opacity;
+    const ccx = x + W / 2, ccy = y + H / 2;
+    for (let p = 0; p < 6; p++) {
+      const row = Math.floor(p / 3), col = p % 3, id = `pz${n}-${p}`, pcx = x + col * pw + pw / 2, pcy = y + row * ph + ph / 2;
+      let m = `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${VW}" height="${VH}"><rect x="${x + col * pw}" y="${y + row * ph}" width="${pw}" height="${ph}" fill="#fff"/>`;
+      knobs.forEach(k => { const mine = (k.own === "a" ? k.a : k.b) === p, touch = k.a === p || k.b === p;
+        if (touch) m += `<circle cx="${k.cx}" cy="${k.cy}" r="${r}" fill="${mine ? "#fff" : "#000"}"/>`; });
+      defs.insertAdjacentHTML("beforeend", m + "</mask>");
+      const wrap = document.createElementNS(NS, "g"); wrap.setAttribute("class", "cell");
+      const g = document.createElementNS(NS, "g"); g.setAttribute("mask", `url(#${id})`); wrap.appendChild(g);
+      [...c.children].forEach(ch => g.appendChild(ch.cloneNode(true)));
+      g.querySelectorAll("path[pathLength]").forEach(q => q.style.strokeDashoffset = 0); g.querySelectorAll(".seam").forEach(q => q.style.opacity = .35);
+      svg.appendChild(wrap); wrap.style.transformBox = "view-box"; wrap.style.transformOrigin = `${pcx}px ${pcy}px`;
+      const spots = given ? [given[p].B] : Array.from({ length: BEATS }, (_, b) => spot(b)), B = spots[spots.length - 1];
+      const q = { wrap, op, p, B, mixes: spots.map(pt => place(pt, pcx, pcy)), mixB: place(B, pcx, pcy),
+        home: `translate(${VW / 2 + (pcx - ccx) * GROW - pcx}px,${VH / 2 + (pcy - ccy) * GROW - pcy}px) scale(${GROW})` };
+      if (given) { wrap.style.opacity = 0; wrap.style.transform = q.mixB; dataPieces.push(q); }
+      else { wrap.style.opacity = op; pieces.push(q);
+        q.mixes.forEach((mx, b) => anims.push(wrap.animate([{ transform: b ? q.mixes[b - 1] : "none" }, { transform: mx }],
+          { duration: 230, delay: b * BEAT + rnd(0, 30), fill: "forwards", easing: "cubic-bezier(.2,.9,.3,1.15)" }))); }
+    }
+    c.style.visibility = "hidden";
+  }
+  // the hidden life: drawn off screen, only ever seen as pieces
+  const dx0 = (VW - W) / 2, dy0 = (VH - H) / 2;
+  svg.insertAdjacentHTML("beforeend", `<g class="cell" id="introData" data-x="${dx0}" data-y="${dy0}" style="visibility:hidden"><g class="lift">${reel("data", dx0, dy0, W, H, "0001")}</g></g>`);
+  const dataCell = svg.querySelector("#introData");
+  at(3700, () => { cells.forEach((c, n) => seams(c, n)); seams(dataCell, 99); });
+  at(4200, () => { fade(line, 0, 300); cells.forEach(c => shatter(c)); });
+  at(4200 + BEATS * BEAT, () => {
+    const chosen = shuffle(pieces).slice(0, 6);
+    shatter(dataCell, chosen);
+    pieces.forEach(q => anims.push(q.wrap.animate([{ transform: q.mixB, opacity: q.op }, { transform: q.mixB + " translateY(14px) scale(.92)", opacity: 0 }],
+      { duration: chosen.includes(q) ? 280 : 480, delay: chosen.includes(q) ? 0 : rnd(0, 150), fill: "forwards", easing: "ease-in" })));
+    dataPieces.forEach(d => { anims.push(d.wrap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, fill: "forwards" }));
+      anims.push(d.wrap.animate([{ transform: d.mixB }, { transform: d.home }], { duration: 520, delay: d.p * 30, fill: "forwards", easing: "cubic-bezier(.2,.9,.3,1.1)" })); });
+  });
+  at(6150, () => dataPieces.forEach(d => d.wrap.querySelectorAll(".seam").forEach(e => anims.push(e.animate([{ opacity: .35 }, { opacity: 0 }], { duration: 400, fill: "forwards" })))));
+  at(6650, () => done(1200));
 
   let ended = false;
   function done(dur) {
