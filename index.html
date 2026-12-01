@@ -1022,7 +1022,12 @@ const CHOICES = [
   head.addEventListener("pointerleave", () => lit.style.opacity = 0);
   // drag to pan the map
   const pans = document.querySelectorAll(".nyc .pan"); let ox = 0, oy = 0, z = 1, drag = null;
-  const apply = () => pans.forEach(p => p.setAttribute("transform", `translate(${ox} ${oy}) translate(600 150) scale(${z}) translate(-600 -150)`));
+  let sz = 1;                                                                     // scroll zoom: page scroll gently zooms the map in (down) and out (up)
+  const apply = () => pans.forEach(p => p.setAttribute("transform", `translate(${ox} ${oy}) translate(600 150) scale(${(z * sz).toFixed(4)}) translate(-600 -150)`));
+  // driven by the same wheel/scroll input as the Pantone year, so both change together (and keep going at the page's end)
+  let wheelZ = false, lastSY = scrollY; const nudge = dy => { sz = Math.max(.6, Math.min(3, sz * Math.exp(dy * .0006))); apply(); };
+  addEventListener("wheel", e => { if (e.ctrlKey) return; wheelZ = true; nudge(Math.max(-120, Math.min(120, e.deltaY))); }, { passive: true });
+  addEventListener("scroll", () => { const dy = scrollY - lastSY; lastSY = scrollY; if (!wheelZ) nudge(dy); }, { passive: true });
   // zoom: +/− buttons anywhere, pinch or ctrl+scroll over the name
   const zoom = f => { z = Math.max(.5, Math.min(3, z * f)); apply(); };
   document.body.insertAdjacentHTML("beforeend", `<div class="mapz" role="group" aria-label="Map zoom"><button type="button" data-z="out" aria-label="Zoom map out">−</button><span>Map</span><button type="button" data-z="in" aria-label="Zoom map in">+</button></div>`);
@@ -1038,7 +1043,7 @@ const CHOICES = [
     oy = Math.max(-420, Math.min(420, drag.oy + (e.clientY - drag.y) / drag.k)); apply(); });
   const end = () => { drag = null; head.classList.remove("dragging"); document.body.classList.remove("map-drag"); };
   head.addEventListener("pointerup", end); head.addEventListener("pointercancel", end);
-  head.addEventListener("dblclick", () => { ox = oy = 0; z = 1; apply(); });
+  head.addEventListener("dblclick", () => { ox = oy = 0; z = 1; sz = 1; apply(); });
 })();
 
 // ---------- name: each letter has other lives (other fonts) ----------
