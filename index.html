@@ -201,6 +201,8 @@ body { transition:background-color .6s; }
 .pw { height:14px; background:var(--hair); border-radius:8px; overflow:hidden; } .pw i { display:block; height:100%; background:var(--blue); border-radius:8px; transition:width .2s; }
 /* career path */
 .path { overflow-x:auto; scrollbar-width:thin; }
+/* career path sits on the same soft paper panel as the home wave, so it reads above the map */
+#learnSec { position:relative; background:color-mix(in srgb,var(--bg) 88%,transparent); box-shadow:0 0 40px 24px color-mix(in srgb,var(--bg) 88%,transparent); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); border-radius:20px; }
 .path svg { display:block; width:100%; min-width:640px; height:auto; overflow:visible; }
 .stone { cursor:pointer; outline:none; }
 .stone .rock { fill:var(--tile); stroke:var(--blue); stroke-width:1.4; transition:transform .3s cubic-bezier(.3,1.5,.5,1), fill .2s; transform-box:fill-box; transform-origin:center; }
