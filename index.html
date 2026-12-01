@@ -1274,7 +1274,9 @@ addEventListener("hashchange", route); route();
   // every life breaks into pieces and the pieces shuffle together fast; then six of them come back together as a life
   // that was never on screen: data scientist
   const GROW = 1.35, pieces = [], dataPieces = [];
-  const spot = () => ({ x: VW / 2 + rnd(-1, 1) * VW * .27, y: VH / 2 + rnd(-1, 1) * VH * .2, r: rnd(-40, 40) });
+  // the shuffle runs on a beat: pieces jump wide across the screen on each beat, then gather into a pile
+  const BEAT = 340, BEATS = 4;
+  const spot = (b) => { const k = b < BEATS - 1 ? 1 : .32; return { x: VW / 2 + rnd(-1, 1) * VW * .46 * k, y: VH / 2 + rnd(-1, 1) * VH * .42 * k, r: rnd(-60, 60) * (b < BEATS - 1 ? 1 : .6) }; };
   const place = (pt, pcx, pcy) => `translate(${pt.x - pcx}px,${pt.y - pcy}px) rotate(${pt.r}deg)`;
   function shatter(c, given) {
     const { x, y, pw, ph, r, knobs, n } = c._pz, op = given ? 1 : +getComputedStyle(c).opacity;
@@ -1290,12 +1292,13 @@ addEventListener("hashchange", route); route();
       [...c.children].forEach(ch => g.appendChild(ch.cloneNode(true)));
       g.querySelectorAll("path[pathLength]").forEach(q => q.style.strokeDashoffset = 0); g.querySelectorAll(".seam").forEach(q => q.style.opacity = .35);
       svg.appendChild(wrap); wrap.style.transformBox = "view-box"; wrap.style.transformOrigin = `${pcx}px ${pcy}px`;
-      const A = spot(), B = given ? given[p].B : spot();
-      const q = { wrap, op, p, B, mixA: place(A, pcx, pcy), mixB: place(B, pcx, pcy),
+      const spots = given ? [given[p].B] : Array.from({ length: BEATS }, (_, b) => spot(b)), B = spots[spots.length - 1];
+      const q = { wrap, op, p, B, mixes: spots.map(pt => place(pt, pcx, pcy)), mixB: place(B, pcx, pcy),
         home: `translate(${VW / 2 + (pcx - ccx) * GROW - pcx}px,${VH / 2 + (pcy - ccy) * GROW - pcy}px) scale(${GROW})` };
       if (given) { wrap.style.opacity = 0; wrap.style.transform = q.mixB; dataPieces.push(q); }
       else { wrap.style.opacity = op; pieces.push(q);
-        anims.push(wrap.animate([{ transform: "none" }, { transform: q.mixA }], { duration: rnd(380, 520), delay: rnd(0, 120), fill: "forwards", easing: "cubic-bezier(.3,0,.2,1)" })); }
+        q.mixes.forEach((mx, b) => anims.push(wrap.animate([{ transform: b ? q.mixes[b - 1] : "none" }, { transform: mx }],
+          { duration: 230, delay: b * BEAT + rnd(0, 30), fill: "forwards", easing: "cubic-bezier(.2,.9,.3,1.15)" }))); }
     }
     c.style.visibility = "hidden";
   }
@@ -1305,17 +1308,16 @@ addEventListener("hashchange", route); route();
   const dataCell = svg.querySelector("#introData");
   at(3700, () => { cells.forEach((c, n) => seams(c, n)); seams(dataCell, 99); });
   at(4200, () => { fade(line, 0, 300); cells.forEach(c => shatter(c)); });
-  at(4750, () => pieces.forEach(q => anims.push(q.wrap.animate([{ transform: q.mixA }, { transform: q.mixB }], { duration: 420, delay: rnd(0, 100), fill: "forwards", easing: "cubic-bezier(.4,0,.2,1)" }))));
-  at(5250, () => {
+  at(4200 + BEATS * BEAT, () => {
     const chosen = shuffle(pieces).slice(0, 6);
     shatter(dataCell, chosen);
     pieces.forEach(q => anims.push(q.wrap.animate([{ transform: q.mixB, opacity: q.op }, { transform: q.mixB + " translateY(14px) scale(.92)", opacity: 0 }],
       { duration: chosen.includes(q) ? 280 : 480, delay: chosen.includes(q) ? 0 : rnd(0, 150), fill: "forwards", easing: "ease-in" })));
     dataPieces.forEach(d => { anims.push(d.wrap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, fill: "forwards" }));
-      anims.push(d.wrap.animate([{ transform: d.mixB }, { transform: d.home }], { duration: 650, delay: d.p * 40, fill: "forwards", easing: "cubic-bezier(.2,.8,.2,1)" })); });
+      anims.push(d.wrap.animate([{ transform: d.mixB }, { transform: d.home }], { duration: 520, delay: d.p * 30, fill: "forwards", easing: "cubic-bezier(.2,.9,.3,1.1)" })); });
   });
-  at(6200, () => dataPieces.forEach(d => d.wrap.querySelectorAll(".seam").forEach(e => anims.push(e.animate([{ opacity: .35 }, { opacity: 0 }], { duration: 400, fill: "forwards" })))));
-  at(6600, () => done(1200));
+  at(6150, () => dataPieces.forEach(d => d.wrap.querySelectorAll(".seam").forEach(e => anims.push(e.animate([{ opacity: .35 }, { opacity: 0 }], { duration: 400, fill: "forwards" })))));
+  at(6650, () => done(1200));
 
   let ended = false;
   function done(dur) {
