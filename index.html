@@ -430,9 +430,29 @@ footer.f a { color:var(--ink); }
 @media (prefers-reduced-motion: reduce) { .vc svg *, .vc .pic { transition:none; animation:none !important; } }
 
 @media (prefers-reduced-motion: reduce) { .u, .stone .rock, .door { transition:none; } .me::after, .m-pulse { animation:none; } }
+
+/* ---------- opening clip: every life, all at once (pencil reels) ---------- */
+.intro { position:fixed; inset:0; z-index:100; background:var(--bg); display:grid; place-items:center; padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px)); cursor:pointer; }
+.intro[hidden] { display:none; }
+.intro svg.clip { width:min(100%,1100px); height:auto; max-height:100%; color:var(--ink); }
+.intro .lead { stroke:currentColor; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.intro .ghost { stroke:currentColor; opacity:.35; fill:none; stroke-linecap:round; }
+.intro .film { stroke:var(--soft); fill:none; }
+.intro .hole { fill:var(--soft); opacity:.45; }
+.intro .cap { font-family:'IBM Plex Mono',monospace; fill:var(--soft); letter-spacing:.04em; }
+.intro .real .cap { fill:var(--pink); }
+.intro .line { font-family:'Inter Tight',system-ui,sans-serif; fill:var(--ink); }
+.intro .skip { position:absolute; top:max(18px,calc(env(safe-area-inset-top,0px) + 12px)); right:max(18px,calc(env(safe-area-inset-right,0px) + 12px)); font:500 11px 'IBM Plex Mono',monospace; letter-spacing:.09em; text-transform:uppercase; color:var(--soft); background:none; border:1px solid var(--hair); border-radius:999px; padding:7px 13px; cursor:pointer; }
+.intro .skip:focus-visible { outline:2px solid var(--pink); outline-offset:2px; }
 </style>
 </head>
 <body>
+<div class="intro" id="intro" hidden aria-label="Opening clip: every life, all at once">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+  <svg class="clip" aria-hidden="true"></svg>
+  <button class="skip" type="button">Skip</button>
+</div>
+
 
 <div class="wrap">
   <nav class="top">
@@ -1156,6 +1176,71 @@ function route() {
   scrollTo(0, 0);
 }
 addEventListener("hashchange", route); route();
+</script>
+<script>
+// ---------- opening clip: every life, all at once ----------
+// Plays once per visit (session). Six pencil film frames: TV host + event planner always,
+// three more drawn at random, and the real one last. Five fade; the real one hands over to the page.
+// Click, key, scroll or touch skips. Reduced motion skips it entirely. Add #intro to the URL to replay.
+(function () {
+  const box = document.getElementById("intro"); if (!box) return;
+  const force = location.hash === "#intro";
+  let seen = false; try { seen = sessionStorage.getItem("introSeen") === "1"; } catch (e) {}
+  if (!force && (seen || matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  try { sessionStorage.setItem("introSeen", "1"); } catch (e) {}
+
+  const S = {
+    tvhost:{label:"TV host", u:"5218", d:["M28 14 H132 V78 H28 Z","M70 14 L58 4","M90 14 L102 4","M70 78 L64 90","M90 78 L96 90","M58 90 H102","M73 38 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0","M62 72 Q64 50 80 49 Q96 50 98 72","M92 60 L99 48","M98 44 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0"]},
+    planner:{label:"Event planner", u:"6044", d:["M8 14 Q80 40 152 14","M30 21 l5 10 l5 -8","M58 27 l5 10 l5 -9","M92 27 l5 10 l5 -10","M120 21 l5 9 l5 -10","M36 70 a40 8 0 1 0 80 0 a40 8 0 1 0 -80 0","M76 78 V94","M66 94 H86","M70 70 Q68 60 76 56 Q84 60 82 70","M76 56 V46","M72 44 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0","M124 50 H146 V86 H124 Z","M130 48 H140 V53 H130 Z","M128 62 H142","M128 70 H142","M128 78 H138"]},
+    director:{label:"Director", u:"0412", d:["M80 62 L62 94","M80 62 L98 94","M80 62 V94","M52 38 H104 V62 H52 Z","M104 44 L122 37 V63 L104 56","M55 26 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0","M79 23 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0","M14 72 H44 V92 H14 Z","M14 72 L44 64 L46 70"]},
+    stage:{label:"Broadway", u:"1127", d:["M8 10 H152","M8 12 Q46 34 80 14 Q114 34 152 12","M12 12 Q24 50 14 92","M148 12 Q136 50 146 92","M20 88 H140","M80 14 L58 88","M80 14 L102 88","M75 52 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0","M80 57 V74","M80 62 L70 55","M80 62 L91 54","M80 74 L74 86","M80 74 L86 86"]},
+    architect:{label:"Architect", u:"2093", d:["M8 90 H152","M36 90 V34 L80 12 L124 34 V90","M36 34 H124","M52 34 V90","M66 34 V90","M80 34 V90","M94 34 V90","M108 34 V90","M36 56 H124","M36 72 H124","M136 16 L128 46","M136 16 L144 46","M126 40 Q136 48 146 40"]},
+    photographer:{label:"Photographer", u:"3361", d:["M38 34 H122 V82 H38 Z","M52 34 V26 H74 V34","M64 58 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0","M71 58 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0","M104 40 H114 V46 H104 Z","M38 44 H60","M100 44 H122"]},
+    designer:{label:"Designer", u:"4580", d:["M80 10 V20","M74 10 H86","M60 30 Q80 18 100 30","M60 30 Q64 46 70 52 Q60 70 56 86 H104 Q100 70 90 52 Q96 46 100 30","M70 52 Q80 56 90 52","M80 86 V94","M68 96 H92","M112 30 Q126 46 116 62 Q108 76 124 88","M116 40 l5 -2","M119 50 l5 -1","M117 60 l5 0"]},
+    data:{label:"Data scientist", u:"0001", d:["M40 22 H120 V72 H40 Z","M30 74 H130 L122 84 H38 Z","M48 30 V66 H112","M48 62 L62 52 L74 56 L88 38 L100 44 L112 28","M86 38 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0","M110 28 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0"]}
+  };
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const order = shuffle(["tvhost", "planner", ...shuffle(["director","stage","architect","photographer","designer"]).slice(0, 3)]).concat("data");
+
+  const sketch = (k, x, y, w, h) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 160 100" overflow="visible"><g filter="url(#pencil)">${S[k].d.map(d => `<path class="ghost" pathLength="1" stroke-width="1" d="${d}" transform="translate(.8 .6)"/><path class="lead" pathLength="1" stroke-width="1.4" d="${d}"/>`).join("")}</g></svg>`;
+  function reel(k, x, y, w, h) {
+    const n = Math.round(w / 22); let holes = "";
+    for (let i = 0; i < n; i++) { const hx = x + (i + .5) * w / n - 3; holes += `<rect class="hole" x="${hx}" y="${y + 3}" width="6" height="4" rx="1"/><rect class="hole" x="${hx}" y="${y + h - 7}" width="6" height="4" rx="1"/>`; }
+    return `<rect class="film" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>${holes}${sketch(k, x + 6, y + 12, w - 12, h - 24)}<text class="cap" x="${x}" y="${y + h + 15}" font-size="10">U-${S[k].u} · ${S[k].label}</text>`;
+  }
+  const W = 210, H = 118, tall = innerHeight > innerWidth * 1.2;   // phones get 2 columns x 3 rows
+  const cols = tall ? 2 : 3, gx = tall ? [20, 270] : [50, 295, 540], gy = tall ? [90, 260, 430] : [80, 262];
+  const VW = tall ? 500 : 800, VH = tall ? 600 : 470;
+  const svg = box.querySelector("svg.clip"); svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
+  svg.innerHTML = `<text class="line" x="${VW / 2}" y="44" font-size="20" text-anchor="middle" opacity="0">Every life, all at once.</text>` +
+    order.map((k, i) => { const x = gx[i % cols], y = gy[Math.floor(i / cols)]; return `<g class="cell${k === "data" ? " real" : ""}" data-dx="${VW / 2 - x - W / 2}" data-dy="${VH / 2 - y - H / 2}" style="transform-origin:${x + W / 2}px ${y + H / 2}px">${reel(k, x, y, W, H)}</g>`; }).join("");
+  const cells = [...svg.querySelectorAll(".cell")], line = svg.querySelector(".line");
+  box.hidden = false; document.documentElement.style.overflow = "hidden";
+
+  const timers = [], anims = [];
+  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  const fade = (el, to, dur) => anims.push(el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: to }], { duration: dur, fill: "forwards" }));
+  cells.forEach((c, i) => {
+    c.querySelectorAll("path[pathLength]").forEach(p => { p.style.strokeDasharray = 1; p.style.strokeDashoffset = 1;
+      anims.push(p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1100, delay: 120 + i * 110, fill: "forwards", easing: "cubic-bezier(.4,.1,.3,1)" })); });
+    anims.push(c.animate([{ translate: "0 0" }, { translate: ".6px -.5px" }, { translate: "-.5px .4px" }, { translate: "0 0" }], { duration: 240, iterations: 5, delay: 1300 }));
+  });
+  at(1400, () => fade(line, 1, 400));
+  at(2500, () => { fade(line, 0, 300); cells.forEach(c => { if (!c.classList.contains("real")) fade(c, 0, 450);
+    else anims.push(c.animate([{ transform: "none" }, { transform: `translate(${c.dataset.dx}px,${c.dataset.dy}px) scale(1.25)` }], { duration: 600, fill: "forwards", easing: "ease-in-out" })); }); });
+  at(3100, () => done(500));
+
+  let ended = false;
+  function done(dur) {
+    if (ended) return; ended = true; timers.forEach(clearTimeout);
+    ["keydown", "wheel", "touchstart"].forEach(e => removeEventListener(e, skip, true));
+    const a = box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur, fill: "forwards", easing: "ease-out" });
+    a.onfinish = () => { box.hidden = true; anims.forEach(x => x.cancel()); document.documentElement.style.overflow = ""; if (force) history.replaceState(null, "", location.pathname + location.search); };
+  }
+  function skip(e) { if (e && e.type !== "click") { e.preventDefault(); e.stopPropagation(); } done(250); }
+  box.addEventListener("click", skip);
+  ["keydown", "wheel", "touchstart"].forEach(e => addEventListener(e, skip, { capture: true, passive: false }));
+})();
 </script>
 </body>
 </html>
