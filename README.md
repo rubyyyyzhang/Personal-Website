@@ -11,7 +11,7 @@ This is my personal site. I'm a data scientist in New York, and the site tries t
 ## Design concept
 
 ### Every life, all at once
-The site opens with a short pencil clip, about 5 seconds long. Six film frames sketch themselves in at the same moment, then each one acts out a tiny scene (the TV host raises a mic, the bunting sways, the camera flashes, the chart redraws). Each frame is a different version of me: a TV host and an event planner every time, plus three picked at random from director, Broadway, architect, photographer and designer. Then five fade, and the real one (data scientist) hands over to the page. It plays once per visit, any click, key or scroll skips it, and *reduce motion* skips it entirely. Add `#intro` to the URL to watch it again.
+The site opens with a short pencil clip, about 5 seconds long. Six film frames sketch themselves in at the same moment, then each one acts out a tiny scene (the TV host raises a mic, the bunting sways, the perfume mists, the chart redraws). Each frame is a different version of me: a TV host and an event planner every time, plus three picked at random from director, perfumer, blogger, gallery owner and designer. Then five fade, and the real one (data scientist) hands over to the page. It plays once per visit, any click, key or scroll skips it, and *reduce motion* skips it entirely. Add `#intro` to the URL to watch it again.
 
 ### One person, one wave
 The home page is built around a single idea: **a person is a wave**. One line runs across the page, from work on the left to life on the right, and it changes character as it goes.
