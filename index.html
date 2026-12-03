@@ -849,10 +849,10 @@ const CHOICES = [
   const pull = new Float32Array(N + 1), vel = new Float32Array(N + 1);
   let sims = []; let MODE = window.VERSE || "all"; let allPhase = 0, allBorn = 0, jump = null, simHover = -1, spread = 0, holding = false, holdT = 0, suppressClick = false;
   // the other lives: the same ones the opening clip plays. name = who that Ruby is; w / l = the two labels in that life
-  const LIVES = { tvhost:{ name:"TV host", w:"Work · TV host", l:"Life · Quiet" }, planner:{ name:"event planner", w:"Work · Parties", l:"Life · Lists" },
-    bookshop:{ name:"bookshop owner", w:"Work · Books", l:"Life · Tea" }, director:{ name:"director", w:"Work · Film", l:"Life · Takes" },
-    perfumer:{ name:"perfumer", w:"Work · Scent", l:"Life · Iris" }, blogger:{ name:"blogger", w:"Work · Posts", l:"Life · Cafés" },
-    gallery:{ name:"gallery owner", w:"Work · Art", l:"Life · Openings" }, designer:{ name:"designer", w:"Work · Clothes", l:"Life · Fabric" } };
+  const LIVES = { tvhost:{ name:"TV host", w:"Work · Presence", l:"Life · Silence" }, planner:{ name:"event planner", w:"Work · Timing", l:"Life · Surprise" },
+    bookshop:{ name:"bookshop owner", w:"Work · Curation", l:"Life · Calm" }, director:{ name:"director", w:"Work · Imagination", l:"Life · Chaos" },
+    perfumer:{ name:"perfumer", w:"Work · Notes", l:"Life · Memory" }, blogger:{ name:"blogger", w:"Work · Voice", l:"Life · Curiosity" },
+    gallery:{ name:"gallery owner", w:"Work · Eye", l:"Life · Wonder" }, designer:{ name:"designer", w:"Work · Craft", l:"Life · Play" } };
   let jumps = 0;
   // jump into the lives from the clip, in the order they played; all of them if the clip was skipped
   const nextLife = () => { let seen = []; try { seen = JSON.parse(sessionStorage.getItem("introLives") || "[]").filter(k => LIVES[k]); } catch (e) {}
