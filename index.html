@@ -68,8 +68,6 @@ body.map-drag .nyc.base { opacity:.55; }
 @media (prefers-reduced-motion: reduce) { .nyc .ring { animation:none; } }
 
 /* ---------- multiverse versions ---------- */
-.stage.verse .wave canvas, .stage.verse .bgfx { filter:hue-rotate(140deg) saturate(1.3); transition:filter .3s; }
-.stage.verse .lab { color:var(--pink) !important; }
 .stage.verse .tex { opacity:.4; }
 .stage.snap .wave { animation:snap .45s ease-out; }
 @keyframes snap { 0% { transform:translateX(-6px); filter:blur(1.5px); } 40% { transform:translateX(5px); } 100% { transform:none; filter:none; } }
@@ -421,7 +419,7 @@ footer.f a { color:var(--ink); }
 .stage { background:color-mix(in srgb,var(--bg) 86%,transparent); box-shadow:0 0 48px 28px color-mix(in srgb,var(--bg) 86%,transparent); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); }
 .stage .tex.tl { background:radial-gradient(ellipse at 70% 40%, color-mix(in srgb,var(--butter) 9%,transparent), transparent 70%); }
 .stage .wave canvas { filter:drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 0 4px var(--bg)); }
-.stage.verse .wave canvas { filter:drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 0 4px var(--bg)) hue-rotate(140deg) saturate(1.3); }
+.stage.verse .wave canvas { filter:drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 0 4px var(--bg)); }
 @media (max-width: 760px) { .frag { width:calc(var(--w) * .55); } }
 .stage .choice { font:inherit; min-height:30px; }
 .stage .choice .mono { font-size:11px; }
@@ -850,7 +848,15 @@ const CHOICES = [
   const N = 160; let W = 0, H = 0, dpr = 1, col = {}, t = 0, mx = -1, my = -1, hover = -1, raf = 0, visible = true, active = -1;
   const pull = new Float32Array(N + 1), vel = new Float32Array(N + 1);
   let sims = []; let MODE = window.VERSE || "all"; let allPhase = 0, allBorn = 0, jump = null, simHover = -1, spread = 0, holding = false, holdT = 0, suppressClick = false;
-  const ALT = [["Stage · Lights","Studio · Clay"],["Lab · Theorems","Kitchen · Fire"],["Atelier · Silk","Darkroom · Grain"],["Deck · Slides","Garden · Soil"]];
+  // the other lives: the same ones the opening clip plays. name = who that Ruby is; w / l = the two labels in that life
+  const LIVES = { tvhost:{ name:"TV host", w:"Work · TV host", l:"Life · Quiet" }, planner:{ name:"event planner", w:"Work · Parties", l:"Life · Lists" },
+    bookshop:{ name:"bookshop owner", w:"Work · Books", l:"Life · Tea" }, director:{ name:"director", w:"Work · Film", l:"Life · Takes" },
+    perfumer:{ name:"perfumer", w:"Work · Scent", l:"Life · Iris" }, blogger:{ name:"blogger", w:"Work · Posts", l:"Life · Cafés" },
+    gallery:{ name:"gallery owner", w:"Work · Art", l:"Life · Openings" }, designer:{ name:"designer", w:"Work · Clothes", l:"Life · Fabric" } };
+  let jumps = 0;
+  // jump into the lives from the clip, in the order they played; all of them if the clip was skipped
+  const nextLife = () => { let seen = []; try { seen = JSON.parse(sessionStorage.getItem("introLives") || "[]").filter(k => LIVES[k]); } catch (e) {}
+    const list = seen.length ? seen : Object.keys(LIVES); return LIVES[list[jumps++ % list.length]]; };
   let sim = null; // { i, born, runs: [{ walk, fq, sp, am }], col }
   const GHOSTS = Array.from({ length: 3 }, (_, k) => ({ ph: 1 + k * 2.1, fq: .85 + k * .15, amp: .7 + k * .2, off: (k - 1) * 14 }));
   function colors() { const cs = getComputedStyle(document.documentElement); col = { ink: cs.getPropertyValue("--ink").trim(), blue: cs.getPropertyValue("--blue").trim(), tomato: cs.getPropertyValue("--tomato").trim(), pink: cs.getPropertyValue("--pink").trim(), soft: cs.getPropertyValue("--soft").trim(), bg: cs.getPropertyValue("--bg").trim() }; }
@@ -884,7 +890,7 @@ const CHOICES = [
         const end = i0 + Math.ceil(span * grow), hot = sm === sims[0] && j === simHover && MODE === "jump";
         const fn = r.fn = i => { const s = i - i0, e = Math.min(1, s / 6); return yAt(i) * (1 - e) + (y0 + r.walk[s] * H * .7 + Math.sin(s * r.fq + t * r.sp) * r.am) * e; };
         if (jump && jump.r === r) return;
-        line(fn, i0, end, hot ? col.pink : sg, hot ? 2.2 : 1, (hot ? .95 : .18) * fadeAll * (jump ? .35 : 1));
+        line(fn, i0, end, hot ? col.ink : sg, hot ? 2.2 : 1, (hot ? .95 : .18) * fadeAll * (jump ? .35 : 1));
         if (grow >= 1) { const ye = y0 + r.walk[span] * H * .7; ctx.beginPath(); ctx.arc(xAt(N) - 3, ye, 1.6, 0, 7); ctx.fillStyle = col.tomato; ctx.globalAlpha = .45 * fadeAll; ctx.fill(); ctx.globalAlpha = 1; }
       }); });
     // stacked selves: parallel copies of me, up and down
@@ -892,7 +898,7 @@ const CHOICES = [
       const ph = k * 1.3, off = k * spread * H * .085;
       line(i => base(i / N, ph * .25, 1 + k * .025, 1 - Math.abs(k) * .03) + off + pull[i] * .5, 0, N, sg, 1.3, (.62 - Math.abs(k) * .09) * spread); }
     // verse jump: the other life becomes the main line for a moment
-    if (jump) { const r = jump.r, i0 = sims[0].i; line(r.fn, i0, N, col.pink, 3, 1); line(yAt, 0, i0, col.pink, 2, .8); }
+    if (jump) { const r = jump.r, i0 = sims[0].i; line(r.fn, i0, N, sg, 3, 1); line(yAt, 0, i0, sg, 2, .8); }
     // my wave: blue on the work side, tomato on the life side
     const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, col.blue); g.addColorStop(.42, col.blue); g.addColorStop(.58, col.tomato); g.addColorStop(1, col.tomato);
     // work half: thin, precise, with tick marks like a measured signal
@@ -973,8 +979,8 @@ const CHOICES = [
     renderChoice(); if (reduce) frame(); start(); }
   const stage = box.closest(".stage"), labs = stage ? [...stage.querySelectorAll(".lab")] : [], labText = labs.map(l => l.textContent);
   let jumpT = 0;
-  function doJump(r) { const n = sims[0].runs.indexOf(r); jump = { r, n }; stage && stage.classList.add("verse");
-    const alt = ALT[n % ALT.length]; labs.forEach((l, j) => l.textContent = alt[j] || l.textContent);
+  function doJump(r) { const n = sims[0].runs.indexOf(r); const life = nextLife(); jump = { r, n, life }; stage && stage.classList.add("verse");
+    labs.forEach((l, j) => l.textContent = [life.w, life.l][j] || l.textContent);
     renderChoice(); start(); }
   function endJump(quiet) { if (!jump) return; jump = null; clearTimeout(jumpT); stage && stage.classList.remove("verse"); labs.forEach((l, j) => l.textContent = labText[j]);
     if (!quiet) { stage && stage.classList.add("snap"); setTimeout(() => stage && stage.classList.remove("snap"), 450); renderChoice(); start(); } }
@@ -984,7 +990,7 @@ const CHOICES = [
     let h;
     if (MODE === "all" && allPhase === 1) h = `<span style="color:var(--pink)">All at once</span>${soft(` · ${RUNS * CHOICES.length} simulated lives`)}`;
     else if (MODE === "all" && allPhase >= 2) h = `${soft("…and still, this one · ")}${btn("wall", "Again")}`;
-    else if (jump) h = `<span style="color:var(--pink)">Universe #${jump.n + 1}</span>${soft(" · ")}${btn("wback", "Jump back")}`;
+    else if (jump) h = `<span style="color:var(--ink)">Ruby, ${jump.life.name}</span>${soft(" · ")}${btn("wback", "Jump back")}`;
     else if (MODE === "stack" && holding) h = `<span style="color:var(--pink)">Every version of me</span>${soft(" · let go")}`;
     else if (active >= 0) { const c = CHOICES[active]; h = `<span style="color:${c.side === "work" ? "var(--blue)" : "var(--tomato)"}"${G(c)}>${esc(c.when)}</span>${soft(` · ${RUNS} simulated lives · `)}${MODE === "jump" ? soft("click one to jump in · ") : ""}${btn("wreset", "Reset")}`; }
     else h = MODE === "all" ? `${soft("Click a dot, or ")}${btn("wall", "All at once")}` : MODE === "jump" ? soft("Click a dot, then jump into another life") : soft("Click a dot, or hold the wave");
@@ -1244,6 +1250,7 @@ addEventListener("hashchange", route); route();
   const ZOOM = 1.12, LIFT = 1.12;
   const order = shuffle([...lives, "bookshop"]);   // data scientist is not one of the six: it only shows up when the puzzle comes together
   const uni = order.map(k => S[k].u);
+  try { sessionStorage.setItem("introLives", JSON.stringify(order)); } catch (e) {}   // the wave's jumps visit these same lives
   const svg = box.querySelector("svg.clip"); svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
   svg.innerHTML = `<text class="line" x="${VW / 2}" y="44" font-size="20" text-anchor="middle" opacity="0">Every life, all at once.</text>` +
     order.map((k, i) => { const x = x0 + (i % cols) * (W + gapX), y = y0 + Math.floor(i / cols) * (H + gapY); return `<g class="cell${k === "data" ? " real" : ""}" data-x="${x}" data-y="${y}" data-dx="${VW / 2 - x - W / 2}" data-dy="${VH / 2 - y - H / 2}" style="transform-origin:${x + W / 2}px ${y + H / 2}px"><g class="lift" style="transform-origin:${x + W / 2}px ${y + H / 2}px">${reel(k, x, y, W, H, uni[i])}</g></g>`; }).join("");
