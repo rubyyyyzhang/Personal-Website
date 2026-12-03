@@ -239,6 +239,33 @@ body { transition:background-color .6s; }
 .exp { background:var(--tile); border:1px solid var(--hair); border-radius:20px; padding:22px; margin-bottom:16px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:26px; position:relative; overflow:hidden; }
 .exp::before { content:""; position:absolute; inset:0 auto 0 0; width:5px; background:var(--tomato); }
 .exp .no { color:var(--tomato); }
+.ops { display:block; padding:clamp(22px,4vw,44px); }
+.ops-head { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:36px; align-items:start; }
+.exp.ops h3 { max-width:460px; font-size:clamp(28px,4vw,42px); }
+.ops .q { max-width:430px; margin-top:16px; font-size:26px; }
+.ops-intro { margin-top:18px; max-width:52ch; color:var(--soft); }
+.ops-status { margin:18px 0 0; color:var(--soft); }
+.ops-map { text-align:center; padding:22px 16px; border:1px solid var(--hair); border-radius:14px; background:radial-gradient(var(--hair) .7px,transparent .8px); background-size:14px 14px; }
+.ops-map .node { display:block; width:fit-content; max-width:100%; margin:auto; border:1px solid var(--hair); background:var(--tile); border-radius:8px; padding:10px 18px; }
+.ops-map .node b { display:block; font-weight:500; }
+.ops-map .node small { color:var(--soft); font-size:12px; }
+.ops-map .coordinator { border-color:var(--tomato); }
+.ops-connector { height:24px; width:1px; margin:auto; background:var(--tomato); }
+.ops-roles { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; }
+.ops-roles span { background:var(--tile); border:1px solid var(--hair); border-radius:6px; padding:5px 9px; font-size:12px; }
+.ops-map figcaption { margin-top:18px; color:var(--soft); font-size:12px; }
+.ops-bottom { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:36px; margin-top:30px; padding-top:24px; border-top:1px solid var(--hair); }
+.ops h4 { font:500 11px 'IBM Plex Mono',monospace; letter-spacing:.09em; text-transform:uppercase; color:var(--soft); margin-bottom:12px; }
+.ops details { border-bottom:1px solid var(--hair); padding:12px 0; }
+.ops summary { cursor:pointer; font-weight:500; }
+.ops summary:focus-visible { outline:2px solid var(--tomato); outline-offset:5px; border-radius:2px; }
+.ops details p { color:var(--soft); font-size:14px; margin:10px 0 0; max-width:54ch; }
+.ops .ops-trace { font:400 11px/1.8 'IBM Plex Mono',monospace; color:var(--tomato); }
+.ops-notes { margin:0; padding:0; list-style:none; }
+.ops-notes li { padding-left:15px; border-left:1px solid var(--hair); margin-bottom:16px; font-size:14px; color:var(--soft); }
+.ops-notes b { display:block; color:var(--ink); font-weight:500; margin-bottom:3px; }
+.ops-foot { margin-top:24px; padding-top:16px; border-top:1px solid var(--hair); font-size:12px; color:var(--soft); }
+@media (max-width:700px) { .ops-head,.ops-bottom { grid-template-columns:1fr; gap:24px; } }
 .exp h3 { font:400 28px/1.05 'Archivo Black'; letter-spacing:-.04em; margin-top:6px; }
 .exp .q { font:italic 400 22px/1.2 'Instrument Serif',serif; margin-top:8px; }
 .exp dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin-top:14px; font-size:14px; }
@@ -503,6 +530,55 @@ footer.f a { color:var(--ink); }
     <div class="ph"><h1>Life <em>taste</em></h1><p>Small experiments I run on my own life, and the muses behind them.</p></div>
     <div class="chips" id="lchips"></div>
     <div id="exploreSec"><div class="sech"><h2>Experiments</h2><span class="mono soft">Side projects · lab notebook</span></div>
+    <article class="exp ops" aria-labelledby="ops-title">
+      <div class="ops-head">
+        <div>
+          <div class="no mono">Field notes · Personal systems</div>
+          <h3 id="ops-title">Personal AI<br>Operations System</h3>
+          <p class="q">Can a small team of AI specialists help me follow through on my ideas?</p>
+          <p class="ops-intro">My interests tend to multiply faster than my time. I’m using OpenClaw to give research, learning, planning and creative work a place to continue beyond a single chat. One coordinator, seven specialist roles, and me making the decisions.</p>
+          <p class="ops-status mono">Ongoing experiment · Built with OpenClaw</p>
+        </div>
+        <figure class="ops-map">
+          <div class="node"><b>Me</b><small>Intent, judgment, approval</small></div>
+          <div class="ops-connector" aria-hidden="true"></div>
+          <div class="node coordinator"><b>The coordinator</b><small>Scope the task · bring the pieces together</small></div>
+          <div class="ops-connector" aria-hidden="true"></div>
+          <div class="ops-roles" aria-label="Seven specialist roles"><span>Research</span><span>Coding</span><span>Knowledge</span><span>Capital</span><span>Planning</span><span>Learning</span><span>Creative</span></div>
+          <figcaption>Specialists return evidence and next steps.<br>Notes carry context into the next session.</figcaption>
+        </figure>
+      </div>
+      <div class="ops-bottom">
+        <section aria-labelledby="ops-workflows">
+          <h4 id="ops-workflows">Inside the experiment</h4>
+          <details open>
+            <summary>Give each handoff a clear job</summary>
+            <p class="ops-trace">Question → research → synthesis → my review</p>
+            <p>An illustrative research flow: define the question, gather sources, separate evidence from interpretation, then bring back a brief I can evaluate. More agents are useful only when the handoff is worth the overhead.</p>
+          </details>
+          <details>
+            <summary>Turn an interest into a practice</summary>
+            <p class="ops-trace">Learning goal → practice plan → schedule → review</p>
+            <p>A workflow I’m exploring: a learning specialist shapes the practice, a planning specialist helps it fit into the week, and I decide what is realistic. The interesting test is whether I actually follow through.</p>
+          </details>
+          <details>
+            <summary>Keep the thread between sessions</summary>
+            <p class="ops-trace">Work → decision note → next action → next session</p>
+            <p>Project records keep the goal, decisions and next action outside the chat. Private notes and deliberately shared context stay separate. The aim is to pick up the work without rebuilding its history.</p>
+          </details>
+        </section>
+        <section aria-labelledby="ops-notebook">
+          <h4 id="ops-notebook">Lab notebook</h4>
+          <ul class="ops-notes">
+            <li><b>In place</b>A coordinator, specialist roles, explicit handoff rules, persistent project notes and recurring maintenance routines.</li>
+            <li><b>A design choice</b>Research and drafts can move ahead within scope. Publishing, sending messages and consequential decisions stay under human oversight.</li>
+            <li><b>Still testing</b>When does specialization improve the result, and when does it just add coordination? I’m not claiming measured time savings yet.</li>
+            <li><b>Next observation</b>Follow a task from question to reviewed output. Note repeated context, corrections and whether the next action actually happens.</li>
+          </ul>
+        </section>
+      </div>
+      <p class="ops-foot">Public field notes, December 2026. The map describes my setup; the workflow examples are illustrative, not a live view of private tasks.</p>
+    </article>
     <div id="lab"></div></div>
     <div id="collectSec"><div class="sech"><h2>Muses</h2><span class="mono soft">What inspires me · always growing</span></div>
     <div class="coll" id="coll"></div></div>
